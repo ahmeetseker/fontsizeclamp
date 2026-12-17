@@ -73,11 +73,13 @@ test('kendi ekranım: inç girilince yazı büyür, hatırlanır, kaldırılır'
   expect(Math.abs((await govde()) - beklenen)).toBeLessThan(0.2)
   const r = await new AxeBuilder({ page }).withTags(WCAG).analyze()
   expect(r.violations.map((v) => v.id)).toEqual([])
-  // Yeniden açılışta ve örnek sayfada geçerli. Pencere daralsa da (yakınlaştırma) katsayı değişmez.
+  // Yeniden açılışta ve örnek sayfada geçerli. Pencere daralınca katsayı yeniden hesaplanır, göze görünen boyut korunur.
   await page.goto('/ornek/html.html')
   expect(Math.abs((await govde()) - beklenen)).toBeLessThan(0.2)
   await page.setViewportSize({ width: 320, height: 900 })
-  expect(Math.abs((await govde()) - 16 * gozKati(e))).toBeLessThan(0.2)
+  await expect.poll(async () => Math.abs((await govde()) - 24)).toBeLessThan(0.2) // 16 × 1,5 tavanı
+  await page.setViewportSize({ width: 1400, height: 900 })
+  await expect.poll(async () => Math.abs((await govde()) - beklenen)).toBeLessThan(0.2)
   await page.setViewportSize({ width: 1920, height: 900 })
   await page.goto('/')
   await expect(page.getByLabel('Ekranınız kaç inç?')).toHaveValue('17.3')

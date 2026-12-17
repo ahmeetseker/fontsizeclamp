@@ -67,6 +67,11 @@ test('büyütmeyle listedeki her ekranda gövde en az 24 inç monitördeki kadar
   assert.equal(gozKati(REFERANS, { uzaklik: 500 }), EN_COK)
   assert.deepEqual([tipikUzaklik(6.1, false), tipikUzaklik(27, false), tipikUzaklik(55, true)], [30, 60, 270])
 })
+test('pencere daralınca ya da yakınlaştırınca büyütme azalmaz (1.4.4 katı korunur)', () => {
+  for (const yogunluk of ['rahat', 'yogun']) for (const tv of [false, true]) for (const mm of [0.15, 0.2767, 0.6]) for (const uzaklik of [30, 60, 270])
+    for (let w = 330; w <= 5120; w += 10)
+      assert.ok(gozKati({ w: w - 10, tv }, { yogunluk, uzaklik, mm }) >= gozKati({ w, tv }, { yogunluk, uzaklik, mm }) - 1e-9, `${w}`)
+})
 test('her örnek sayfada bütün HTML etiketleri ve bilinen roller var', () => {
   const ortak = readFileSync('src/parca/etiketler.html', 'utf8')
   const bilinen = new Set(ROLLER.map(([id]) => id))

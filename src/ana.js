@@ -20,21 +20,23 @@ function pencereyiOlc() {
 }
 
 /* Ziyaretçinin kendi ekranı */
-function ekranimiGoster(e, kat) {
+let ekranim = ekranimiOku()
+function ekranimiGoster(e) {
+  const kat = ekranimiUygula(e)
   $('#ekranim-sil').hidden = !e
-  $('#ekranim-sonuc').textContent = !e ? '' : `${yaz(e.inc)} inç, ${yaz(e.uzaklik)} cm: ` + (kat > 1
+  const sonuc = !e ? '' : `${yaz(e.inc)} inç, ${yaz(e.uzaklik)} cm: ` + (kat > 1
     ? `bu sayfada ve tam ekran açtığınız örneklerde yazılar %${Math.round(kat * 100 - 100)} büyütüldü${kat === EN_COK ? ' (en yüksek büyütme)' : ''}.`
     : 'yazılar yeterince büyük görünüyor, büyütme yapılmadı.')
+  if ($('#ekranim-sonuc').textContent !== sonuc) $('#ekranim-sonuc').textContent = sonuc
   pencereyiOlc()
 }
 $('#ekranim').addEventListener('submit', (o) => {
   o.preventDefault()
-  const e = ekranimiKaydet($('#ekranim-inc').valueAsNumber, $('#ekranim-uzaklik').valueAsNumber)
-  ekranimiGoster(e, ekranimiUygula(e))
+  ekranimiGoster(ekranim = ekranimiKaydet($('#ekranim-inc').valueAsNumber, $('#ekranim-uzaklik').valueAsNumber))
 })
 $('#ekranim-sil').addEventListener('click', () => {
   $('#ekranim').reset()
-  ekranimiGoster(ekranimiKaydet(null), ekranimiUygula(null))
+  ekranimiGoster(ekranim = ekranimiKaydet(null))
   $('#ekranim-inc').focus()
 })
 
@@ -258,13 +260,10 @@ $('#buyut').addEventListener('change', () => { ciz(); incTablosu() })
 
 cerceve.addEventListener('load', cerceveyiKur)
 new ResizeObserver(ciz).observe(sahne)
-addEventListener('resize', () => { pencereyiOlc(); ciz() })
+addEventListener('resize', () => { ekranimiGoster(ekranim); ciz() })
 $('#urun').value = urun // tarayıcı geri gelince eski seçimi hatırlamasın
-{
-  const e = ekranimiOku()
-  if (e) { $('#ekranim-inc').value = e.inc; $('#ekranim-uzaklik').value = e.uzaklik }
-  ekranimiGoster(e, ekranimiUygula(e))
-}
+if (ekranim) { $('#ekranim-inc').value = ekranim.inc; $('#ekranim-uzaklik').value = ekranim.uzaklik }
+ekranimiGoster(ekranim)
 cerceveyiKur()
 ciz()
 incTablosu()
