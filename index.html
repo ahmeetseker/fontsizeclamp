@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akışkan yazı: telefondan 4K ekrana tek clamp()</title>
-<meta name="description" content="CSS clamp() ile yazı boyutunun 320 pikselden 3840 piksele nasıl kendiliğinden değiştiğini deneyin.">
+<title>Akışkan yazı: 4K ekrandan telefona clamp() ile</title>
+<meta name="description" content="CSS clamp() ile yazı boyutunun 3840 pikselden 320 piksele nasıl kendiliğinden değiştiğini deneyin.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111a24'/><text x='4' y='24' font-family='sans-serif' font-weight='700' font-size='12' fill='white'>A</text><text x='12' y='24' font-family='sans-serif' font-weight='700' font-size='23' fill='white'>A</text></svg>">
 <link rel="stylesheet" href="/src/stil.css">
 <script type="module" src="/src/ana.js"></script>
@@ -75,7 +75,7 @@
     </div>
     <p class="t-h4 mt-[1em] font-mono"><span>clamp(</span><span class="parca" data-parca="min"></span>, <span class="parca" data-parca="orta"></span>, <span class="parca" data-parca="max"></span><span>)</span></p>
     <p class="olcu mt-[1em]" id="hesap"></p>
-    <p class="olcu mt-[1em]">Boyut kararı yalnız en büyük ekran, yani 3840 piksel için verildi. 2560, 1920 ve 320 piksel değerleri ondan küçültülerek hesaplandı, aradaki bütün genişlikleri formül doldurur. Ekran küçüldükçe başlık gövde yazısına yaklaşır, böylece telefonda taşmaz. Gövde yazısı 16 pikselin altına inmez. SaaS, BI ve AI sayfalarında çok bilgi yan yana durduğu için başlıklar daha küçüktür. Televizyonun ayrı bir ölçeği vardır.</p>
+    <p class="olcu mt-[1em]">Her etiketin boyutu en büyük ekran, yani 3840 piksel için seçildi. Gövde yazısının 2560, 1920 ve 320 pikselde kaça ineceği de seçildi, öbür etiketler aynı yolu izleyerek hesaplanır. Aradaki bütün genişlikleri formül doldurur. Telefonda başlık gövde yazısına yaklaşır, böylece taşmaz. Gövde yazısı 16 pikselin altına inmez. SaaS, BI ve AI sayfalarında çok bilgi yan yana durduğu için başlıklar daha küçüktür. Televizyonun ayrı bir ölçeği vardır.</p>
   </section>
 
   <section class="kap ~dar/genis:~pb-8/20" aria-labelledby="ekran-baslik">
@@ -127,7 +127,7 @@
 
   <section class="kap ~dar/genis:~py-8/20" aria-labelledby="wcag-baslik">
     <h2 class="t-h2" id="wcag-baslik">Okunabilirlik (WCAG 2.2)</h2>
-    <p class="olcu mt-[.5em]">Akışkan yazının bilinen hatası, boyutu yalnız <code>vw</code> ile vermektir. O zaman kullanıcı yakınlaştırsa da yazı yeterince büyümez. Burada iki önlem var: formüllerde <code>rem</code> payı bulunur ve her formülün bir alt sınırı vardır. En geniş ekranlarda asıl korumayı alt sınır sağlar, çünkü yakınlaştırınca sayfa daralır ve yazı bu sınırın altına inmez.</p>
+    <p class="olcu mt-[.5em]">Akışkan yazının bilinen hatası, boyutu yalnız <code>vw</code> ile vermektir. O zaman kullanıcı yakınlaştırsa da yazı yeterince büyümez. 2560 piksele kadar formüllerdeki <code>rem</code> payı bunu önler. Daha geniş ekranlarda bu pay çok azdır ya da yoktur. Orada yakınlaştırınca sayfa daralır ve yazı küçük ekranların formülüne geçer, alt sınırın altına da inmez.</p>
     <dl class="grid gap-[1.25em] orta:grid-cols-2 mt-[1.5em]">
       <div><dt class="t-h5 font-bold">1.4.4 Yazıyı büyütme</dt><dd class="olcu">Yazı en az 2 katına çıkabilmeli. 2560 piksele kadar %300 yakınlaştırmada en zayıf sonuç <strong id="kat"></strong>. Daha geniş ekranlarda ve TV’de %500 yakınlaştırmayla <strong id="kat-genis"></strong>. Safari %300’de durur, 2560 pikselden geniş pencerede 2 kata ulaşmayabilir.</dd></div>
       <div><dt class="t-h5 font-bold">1.4.3 Kontrast</dt><dd class="olcu">Açık ve koyu temada metin en az 4,5:1 kontrastla çizilir.</dd></div>

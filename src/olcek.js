@@ -5,7 +5,7 @@
 export const EKRAN = { dar: 320, genis: 1920, qhd: 2560, dev: 3840 }
 export const EKRAN_TV = { tv: 960, genis: 1920, dev: 3840 }
 
-/** Kararlar yalnız EN BÜYÜK ekran (3840 px) için verilir. Küçük ekranlar bunlardan aşağı doğru türetilir.
+/** Her adımın kararı EN BÜYÜK ekran (3840 px) içindir. Küçük ekranlar GOVDE ve FARK ile bundan aşağı türetilir.
  *  rahat: HTML, Marketing, E-ticaret. yogun: SaaS, BI, AI. tv: uzaktan izlenen televizyon. */
 export const OLCEK = {
   vitrin: { satir: 1.08, rahat: 116, yogun: 76, tv: { rahat: 176, yogun: 140 } },
@@ -23,13 +23,13 @@ export const OLCEK = {
   kucuk: { satir: 1.5, rahat: 29, yogun: 26, tv: { rahat: 49, yogun: 46 } },
 }
 
-/** Gövde yazısının küçülme yolu, EKRAN noktalarıyla aynı sırada: telefon, 1920, 2560, 3840. */
+/** Gövde yazısının küçülme yolu, EKRAN noktalarıyla aynı sırada: 320, 1920, 2560, 3840. Bunlar da seçilmiş değerlerdir. */
 const GOVDE = { rahat: [16, 20, 24, 36], yogun: [16, 18, 21, 32] }
 /** Ekran küçüldükçe başlıklar gövdeye yaklaşır. 1: en büyük ekrandaki oran korunur. Düşük değer: fark azalır, başlık taşmaz. */
 const FARK = [0.78, 1, 0.93, 1]
 const birHane = (n) => Number(n.toFixed(1))
 
-/** En büyük ekrandaki karardan bütün noktaların px değerleri (küçükten büyüğe sıralı). */
+/** En büyük ekrandaki karar ve gövdenin küçülme yolundan bütün noktaların px değerleri (küçükten büyüğe sıralı). */
 export function pxler(adim, { yogunluk = 'rahat', tv = false } = {}) {
   if (tv) {
     const buyuk = OLCEK[adim].tv[yogunluk]
