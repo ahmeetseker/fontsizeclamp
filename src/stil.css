@@ -1,0 +1,58 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --zemin: #ffffff; --yuzey: #eef2f6; --metin: #111a24; --ikincil: #45535f; --vurgu: #b3261e; --cizgi: #75828e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --zemin: #10161d; --yuzey: #1c2530; --metin: #eef2f6; --ikincil: #b4c0cb; --vurgu: #ff9d92; --cizgi: #7f8d9a; }
+  }
+  body { @apply bg-zemin text-metin font-sans t-govde; }
+  h1, h2, h3, h4, h5, h6 { @apply font-bold; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { @apply underline; text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--vurgu); outline-offset: 3px; }
+}
+
+/* Her rol iki aşamalı: 320-1920 px arası ve 1920-3840 px arası. Sayılar src/olcek.js dosyasında. */
+@layer components {
+  .t-h1 { @apply ~dar/genis:~text-h1-dar/h1-genis genis:~genis/dev:~text-h1-genis/h1-dev; }
+  .t-h2 { @apply ~dar/genis:~text-h2-dar/h2-genis genis:~genis/dev:~text-h2-genis/h2-dev; }
+  .t-h3 { @apply ~dar/genis:~text-h3-dar/h3-genis genis:~genis/dev:~text-h3-genis/h3-dev; }
+  .t-h4 { @apply ~dar/genis:~text-h4-dar/h4-genis genis:~genis/dev:~text-h4-genis/h4-dev; }
+  .t-h5 { @apply ~dar/genis:~text-h5-dar/h5-genis genis:~genis/dev:~text-h5-genis/h5-dev; }
+  .t-h6 { @apply ~dar/genis:~text-h6-dar/h6-genis genis:~genis/dev:~text-h6-genis/h6-dev; }
+  .t-giris { @apply ~dar/genis:~text-giris-dar/giris-genis genis:~genis/dev:~text-giris-genis/giris-dev; }
+  .t-govde { @apply ~dar/genis:~text-govde-dar/govde-genis genis:~genis/dev:~text-govde-genis/govde-dev; }
+  .t-buton { @apply ~dar/genis:~text-buton-dar/buton-genis genis:~genis/dev:~text-buton-genis/buton-dev; }
+  .t-kucuk { @apply ~dar/genis:~text-kucuk-dar/kucuk-genis genis:~genis/dev:~text-kucuk-genis/kucuk-dev; }
+
+  /* em: genişlik ve boşluk, akışkan gövde yazısıyla birlikte büyür */
+  .kap { width: min(100% - 2em, 88em); margin-inline: auto; }
+  .olcu { max-width: 65ch; }
+  .buton {
+    @apply t-buton inline-flex items-center justify-center font-semibold no-underline border border-cizgi rounded-md bg-zemin text-metin;
+    min-height: 44px; padding: .5em 1em;
+  }
+  .buton:hover { @apply bg-yuzey border-metin; }
+  .buton[aria-pressed='true'], .buton-dolu, .buton-dolu:hover { @apply bg-metin text-zemin border-metin; }
+  .alan { @apply t-buton border border-cizgi rounded-md bg-zemin text-metin; min-height: 44px; padding: .4em .6em; }
+  code, pre { @apply font-mono; }
+  .tablo { @apply w-full text-left; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .tablo th, .tablo td { @apply border-b border-cizgi; padding: .4em .8em .4em 0; }
+  .tablo th:last-child, .tablo td:last-child { padding-right: 0; }
+  .parca { @apply border-b-4 border-transparent; overflow-wrap: anywhere; }
+  .parca[data-etkin='true'] { @apply font-bold text-vurgu; border-color: var(--vurgu); }
+}
+
+input[type='range'] { accent-color: var(--vurgu); width: 100%; height: 44px; }
+.sahne { position: relative; overflow: hidden; height: min(72vh, 44em); min-height: 380px; }
+.sahne iframe { position: absolute; top: 0; transform-origin: 0 0; border: 0; background: var(--zemin); }
+
+.deney { display: grid; gap: 1.5em; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) { .deney { grid-template-columns: minmax(0, 1fr) 17em; } }
