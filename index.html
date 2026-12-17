@@ -58,9 +58,9 @@
         <iframe id="cerceve" src="./ornek/html.html" title="Seçilen ürünün örnek sayfası"></iframe>
       </div>
       <p class="t-small text-ikincil mt-[.75em]"><span id="olcek-notu"></span> <a id="tam-ekran" href="./ornek/html.html">Örnek sayfayı tam ekranda açın</a></p>
-      <table class="tablo mt-[1em]" style="max-width:34em">
-        <caption class="text-left t-small text-ikincil">Çerçevede ölçülen boyut. mm, seçili ekrandaki gerçek boydur.</caption>
-        <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">px</th><th scope="col" class="text-right">mm</th></tr></thead>
+      <table class="tablo mt-[1em]" style="max-width:44em">
+        <caption class="text-left t-small text-ikincil">“Şu an” çerçevede ölçülen boyuttur. mm, yazının seçili ekrandaki gerçek boyudur. Satır içi etiketlerin sınırları gövde yazısına göredir.</caption>
+        <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">En küçük</th><th scope="col" class="text-right">Şu an (px)</th><th scope="col" class="text-right">En büyük</th><th scope="col" class="text-right">Şu an (mm)</th></tr></thead>
         <tbody id="olcumler"></tbody>
       </table>
     </div>
@@ -75,7 +75,7 @@
     </div>
     <p class="t-h4 mt-[1em] font-mono"><span>clamp(</span><span class="parca" data-parca="min"></span>, <span class="parca" data-parca="orta"></span>, <span class="parca" data-parca="max"></span><span>)</span></p>
     <p class="olcu mt-[1em]" id="hesap"></p>
-    <p class="olcu mt-[1em]">Her etiketin boyutu 320, 1920 ve 3840 piksel için elle seçildi. Aradaki bütün genişlikleri formül doldurur. SaaS, BI ve AI sayfalarında çok bilgi yan yana durduğu için başlıklar daha küçüktür. Televizyonun ayrı bir ölçeği vardır.</p>
+    <p class="olcu mt-[1em]">Her etiketin boyutu 320, 1920, 2560 ve 3840 piksel için elle seçildi. Aradaki bütün genişlikleri formül doldurur. SaaS, BI ve AI sayfalarında çok bilgi yan yana durduğu için başlıklar daha küçüktür. Televizyonun ayrı bir ölçeği vardır.</p>
   </section>
 
   <section class="kap ~dar/genis:~pb-8/20" aria-labelledby="ekran-baslik">
@@ -129,7 +129,7 @@
     <h2 class="t-h2" id="wcag-baslik">Okunabilirlik (WCAG 2.2)</h2>
     <p class="olcu mt-[.5em]">Akışkan yazının bilinen hatası, boyutu yalnız <code>vw</code> ile vermektir. O zaman kullanıcı yakınlaştırsa da yazı yeterince büyümez. Buradaki formüllerde <code>rem</code> payı bu yüzden var.</p>
     <dl class="grid gap-[1.25em] orta:grid-cols-2 mt-[1.5em]">
-      <div><dt class="t-h5 font-bold">1.4.4 Yazıyı büyütme</dt><dd class="olcu">Yazı en az 2 katına çıkabilmeli. En zayıf sonuç monitör ölçeğinde %300 yakınlaştırmayla <strong id="kat"></strong>, TV ölçeğinde %500 yakınlaştırmayla <strong id="kat-tv"></strong>.</dd></div>
+      <div><dt class="t-h5 font-bold">1.4.4 Yazıyı büyütme</dt><dd class="olcu">Yazı en az 2 katına çıkabilmeli. 2560 piksele kadar %300 yakınlaştırmada en zayıf sonuç <strong id="kat"></strong>. Daha geniş ekranlarda ve TV’de %500 yakınlaştırmayla <strong id="kat-genis"></strong>. Safari %300’de durur, 2560 pikselden geniş pencerede 2 kata ulaşmayabilir.</dd></div>
       <div><dt class="t-h5 font-bold">1.4.3 Kontrast</dt><dd class="olcu">Açık ve koyu temada metin en az 4,5:1 kontrastla çizilir.</dd></div>
       <div><dt class="t-h5 font-bold">1.4.10 Yeniden akış</dt><dd class="olcu">Sayfa 320 pikselde yana kaymaz. Geniş tablo kendi alanında kayar.</dd></div>
       <div><dt class="t-h5 font-bold">1.4.12 Metin aralığı</dt><dd class="olcu">Metin kutularının yüksekliği sabit değildir, aralık artınca yazı kesilmez.</dd></div>
@@ -140,10 +140,11 @@
 
   <section class="kap ~dar/genis:~pb-12/24" aria-labelledby="kod-baslik">
     <h2 class="t-h2" id="kod-baslik">Tailwind’de yazılışı</h2>
-    <p class="olcu mt-[.5em]">İlk sınıf 320–1920 arasını, ikincisi 1920–3840 arasını yönetir. Televizyon kendi ölçeğini kullanır.</p>
+    <p class="olcu mt-[.5em]">Her sınıf iki genişliğin arasını yönetir: 320–1920, 1920–2560 ve 2560–3840. Televizyon kendi ölçeğini kullanır.</p>
     <pre class="t-small bg-yuzey rounded-md mt-[1em] p-[1em] overflow-x-auto" tabindex="0" role="region" aria-label="Tailwind kod örneği"><code>.t-h1 {
   @apply ~dar/genis:~text-rahat-h1-dar/rahat-h1-genis
-         genis:~genis/dev:~text-rahat-h1-genis/rahat-h1-dev;
+         genis:~genis/qhd:~text-rahat-h1-genis/rahat-h1-qhd
+         qhd:~qhd/dev:~text-rahat-h1-qhd/rahat-h1-dev;
 }
 [data-ekran=tv] .t-h1 {
   @apply ~tv/genis:~text-tv-rahat-h1-tv/tv-rahat-h1-genis

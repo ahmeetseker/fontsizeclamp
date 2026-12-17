@@ -35,3 +35,6 @@ export const REFERANS = EKRANLAR.find((e) => e.inc === 24 && e.w === 1920 && e.g
 export const pikselMm = ({ inc, panel: [w, h], w: css }) => (inc * 25.4 * w) / Math.hypot(w, h) / css
 /** Yazının gözde kapladığı açı (yay dakikası): uzaktaki yazı küçük görünür. */
 export const gorunenAci = (mm, cm) => (2 * Math.atan(mm / (cm * 10) / 2) * 180 * 60) / Math.PI
+/** Elle verilen genişliğe en yakın ekran (mm hesabı için). Eşitlikte 27 inçe yakın olan seçilir. */
+export const enYakin = (w, tv) => EKRANLAR.filter((e) => e.tv === tv)
+  .sort((a, b) => Math.abs(a.w - w) - Math.abs(b.w - w) || Math.abs(a.inc - 27) - Math.abs(b.inc - 27))[0]

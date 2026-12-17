@@ -10,13 +10,13 @@ const SAYFALAR = ['/', ...URUNLER.map(([id]) => `/ornek/${id}.html`)]
 for (const [id, , yogunluk] of URUNLER) test(`${id}: tarayıcının boyutu formülle aynı (monitör ve TV)`, async ({ page }) => {
   for (const tv of [false, true]) {
     await page.goto(`/ornek/${id}.html${tv ? '?ekran=tv' : ''}`)
-    for (const w of tv ? [960, 1280, 1920, 3840] : [320, 393, 820, 1440, 1919, 1920, 2560, 3840, 5120]) {
+    for (const w of tv ? [960, 1280, 1920, 3840] : [320, 393, 820, 1440, 1919, 1920, 2200, 2559, 2560, 3200, 3840, 5120]) {
       await page.setViewportSize({ width: w, height: 900 })
       const px = await page.evaluate((r) => r.flatMap(([rol]) => [...document.querySelectorAll(`.t-${rol}`)].map((e) => [rol, parseFloat(getComputedStyle(e).fontSize)])), ROLLER)
       expect(px.length).toBeGreaterThan(60)
       for (const [rol, o] of px) {
         const adim = ROLLER.find(([r]) => r === rol)[2]
-        if (typeof adim === 'string') expect(Math.abs(o - boyut(adim, w, { yogunluk, tv })), `${rol} ${w} tv:${tv} ${o}`).toBeLessThan(0.1)
+        if (typeof adim === 'string') expect(Math.abs(o - boyut(adim, w, { yogunluk, tv })), `${rol} ${w} tv:${tv} ${o}`).toBeLessThan(0.15) // eklenti vw değerini yuvarlar
         else expect(o, `${rol} ${w}`).toBeGreaterThanOrEqual(12)
       }
     }
@@ -85,7 +85,14 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   await page.getByLabel('Kümeyi sayfada işaretle').check()
   expect(await page.frames()[1].locator('[data-isaret]').count()).toBeGreaterThan(5)
 
-  // Elle genişlik monitör ölçeğine döner
+  // Elle genişlik TV ölçeğini korur, mm boş kalmaz
+  await page.getByLabel('Piksel yazın').fill('1900')
+  await expect(page.locator('#ekran-bilgi')).toContainText('TV ölçeği')
+  await ekran('24 inç Full HD · 1920 px')
+  await page.getByLabel('Piksel yazın').fill('3840')
+  await expect(olcum('h1')).toHaveText('104')
+  await expect(page.locator('[data-cok=h1]')).toHaveText('104')
+  await expect(page.locator('[data-mm=h1]')).toHaveText(/^\d+(,\d)?$/)
   await page.getByLabel('Piksel yazın').fill('320')
   await expect(olcum('h1')).toHaveText('36')
   await expect(page.locator('#ekran')).toHaveValue('')

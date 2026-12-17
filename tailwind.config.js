@@ -16,7 +16,7 @@ for (const [adim, { satir }] of Object.entries(OLCEK)) for (const yogunluk of ['
 export default {
   content: { files: ['./*.html', './ornek/*.html', './src/**/*.{js,html}'], extract },
   theme: {
-    screens: { dar: rem(EKRAN.dar), orta: '56rem', tv: rem(EKRAN_TV.tv), genis: rem(EKRAN.genis), dev: rem(EKRAN.dev) },
+    screens: { dar: rem(EKRAN.dar), orta: '56rem', tv: rem(EKRAN_TV.tv), genis: rem(EKRAN.genis), qhd: rem(EKRAN.qhd), dev: rem(EKRAN.dev) },
     fontSize,
     fontFamily: {
       sans: ['"Atkinson Hyperlegible Next Variable"', 'system-ui', 'sans-serif'],

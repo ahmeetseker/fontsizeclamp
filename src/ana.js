@@ -1,7 +1,7 @@
 import './tv.js'
-import { EKRAN, OLCEK, asama, boyut, clampParcalari, enDusukKat, pxler } from './olcek.js'
+import { EKRAN, KAT, OLCEK, asama, boyut, clampParcalari, pxler } from './olcek.js'
 import { KUMELER, ROLLER, URUNLER } from './roller.js'
-import { EKRANLAR, GRUPLAR, REFERANS, gorunenAci, pikselMm } from './ekranlar.js'
+import { EKRANLAR, GRUPLAR, REFERANS, enYakin, gorunenAci, pikselMm } from './ekranlar.js'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -22,7 +22,7 @@ function pencereyiOlc() {
 /* Durum */
 const cerceve = $('#cerceve'), sahne = $('#sahne'), kaydirici = $('#genislik'), sayi = $('#genislik-sayi')
 const EN = +kaydirici.max
-let ekran = REFERANS // null: genişlik elle verildi, inç bilinmiyor
+let ekran = REFERANS // null: genişlik elle verildi, en yakın ekran kullanılır
 let genislik = ekran.w, tv = false, mod = 'akiskan', urun = 'html', kume = 'Headings', grup = 'Monitör'
 
 $('#urun').innerHTML = URUNLER.map(([id, ad]) => `<option value="${id}">${ad}</option>`).join('')
@@ -33,8 +33,8 @@ $('#rol').innerHTML = ROLLER.filter((r) => ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 
 $('#rol').value = 'paragraph'
 $('#gruplar').innerHTML = GRUPLAR.map((g) => dugme('grup', g, g)).join('')
 const kat = (n) => `${yaz(Math.floor(n * 100) / 100, 2)} kat`
-$('#kat').textContent = kat(enDusukKat())
-$('#kat-tv').textContent = kat(enDusukKat(true))
+$('#kat').textContent = kat(KAT.normal)
+$('#kat-genis').textContent = kat(KAT.genis)
 
 const belge = () => cerceve.contentDocument
 const hazir = () => belge()?.readyState === 'complete' && belge().querySelector('main')
@@ -61,7 +61,7 @@ function kumeyiKur() {
   bas($$('[data-kume]'), (b) => b.dataset.kume === kume)
   const d = belge()
   const roller = KUMELER.find(([ad]) => ad === kume)[1].filter(([id]) => d.querySelector(`.t-${id}`))
-  $('#olcumler').innerHTML = roller.map(([id, ad]) => `<tr><th scope="row" class="font-normal">${ad}</th><td class="text-right font-semibold" data-olcum="${id}"></td><td class="text-right" data-mm="${id}"></td></tr>`).join('')
+  $('#olcumler').innerHTML = roller.map(([id, ad]) => `<tr><th scope="row" class="font-normal">${ad}</th><td class="text-right" data-az="${id}"></td><td class="text-right font-bold" data-olcum="${id}"></td><td class="text-right" data-cok="${id}"></td><td class="text-right" data-mm="${id}"></td></tr>`).join('')
   isaretle()
 }
 function isaretle() {
@@ -80,7 +80,13 @@ function cerceveyiOlc() {
   for (const h of $$('[data-olcum]')) {
     const px = parseFloat(cerceve.contentWindow.getComputedStyle(d.querySelector(`.t-${h.dataset.olcum}`)).fontSize)
     h.textContent = yaz(px)
-    $(`[data-mm="${h.dataset.olcum}"]`).textContent = ekran ? yaz(px * pikselMm(ekran)) : '–'
+    const id = h.dataset.olcum, adim = ROLLER.find((r) => r[0] === id)[2]
+    // Satır içi etiketler üst yazıya göre boyutlanır; sınırları gövde yazısından hesaplanır.
+    const sinir = pxler(typeof adim === 'string' ? adim : 'govde', { yogunluk: YOGUNLUK[urun], tv })
+    const k = typeof adim === 'string' ? 1 : adim
+    $(`[data-az="${id}"]`).textContent = yaz(Math.max(sinir[0] * k, 12))
+    $(`[data-cok="${id}"]`).textContent = yaz(sinir.at(-1) * k)
+    $(`[data-mm="${id}"]`).textContent = yaz(px * pikselMm(ekran ?? enYakin(genislik, tv)))
   }
 }
 
@@ -136,7 +142,7 @@ function ciz() {
   $('#olcek-notu').textContent = oran < 1 ? `Çerçeve sığsın diye gerçek boyutunun %${Math.round(oran * 100)} kadarında gösteriliyor.` : 'Çerçeve gerçek boyutunda.'
   $('#ekran-bilgi').innerHTML = ekran
     ? `<strong>${ekran.grup}, ${adi(ekran)}</strong> · panel ${ekran.panel.join(' × ')} · sayfa ${genislik} px · ${tv ? 'TV ölçeği' : 'monitör ölçeği'}`
-    : `<strong>${genislik} px</strong> genişlikte sayfa. Milimetre için listeden bir ekran seçin.`
+    : `<strong>${genislik} px</strong> genişlikte sayfa · ${tv ? 'TV ölçeği' : 'monitör ölçeği'} · mm değerleri en yakın ekrana göre: ${enYakin(genislik, tv).grup}, ${adi(enYakin(genislik, tv))}`
   $('#ekran').value = ekran ? EKRANLAR.indexOf(ekran) : ''
   $('#tam-ekran').href = `./ornek/${urun}.html${tv ? '?ekran=tv' : ''}`
   kaydirici.value = genislik
@@ -145,12 +151,11 @@ function ciz() {
   cerceveyiOlc()
   formuluYaz()
 }
-/** Genişliği elle değiştirmek ekran seçimini kaldırır. */
+/** Genişliği elle değiştirmek ekran seçimini kaldırır, TV ölçeği seçiliyse korunur. */
 function ayarla(w) {
   if (!Number.isFinite(w)) return
   genislik = Math.round(Math.min(EN, Math.max(EKRAN.dar, w)))
   ekran = null
-  tv = false
   ciz()
 }
 
@@ -165,6 +170,7 @@ function dur() {
 oynat.addEventListener('click', () => {
   if (kare) return dur()
   oynat.textContent = 'Durdur'
+  tv = false // telefondan başlar
   let ilk
   const adim = (t) => {
     ilk ??= t

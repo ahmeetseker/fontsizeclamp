@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { EKRAN, EKRAN_TV, OLCEK, boyut, enDusukKat, pxler } from '../src/olcek.js'
+import { EKRAN, EKRAN_TV, KAT, OLCEK, boyut, pxler } from '../src/olcek.js'
 import { ROLLER, URUNLER } from '../src/roller.js'
 import { EKRANLAR, REFERANS, gorunenAci, pikselMm } from '../src/ekranlar.js'
 import { tvMi } from '../src/tv.js'
@@ -14,7 +14,7 @@ test('genişlik arttıkça yazı küçülmez, karar noktalarında karar değerin
     const noktalar = Object.values(s.tv ? EKRAN_TV : EKRAN)
     noktalar.forEach((w, i) => yakin(boyut(adim, w, s), pxler(adim, s)[i]))
     yakin(boyut(adim, 200, s), pxler(adim, s)[0])
-    yakin(boyut(adim, 6000, s), pxler(adim, s)[2])
+    yakin(boyut(adim, 6000, s), pxler(adim, s).at(-1))
     for (let w = 321; w <= 3840; w++) assert.ok(boyut(adim, w, s) >= boyut(adim, w - 1, s) - 1e-9, `${adim} ${w}`)
   }
 })
@@ -27,8 +27,8 @@ test('en küçük yazı 14 px, form ve gövde en az 16 px', () => {
   for (const s of SECENEK) for (const adim of Object.keys(OLCEK)) assert.ok(pxler(adim, s)[0] >= (adim === 'kucuk' ? 14 : 16), adim)
 })
 test('WCAG 1.4.4: her yazı en az 2 katına çıkar', () => {
-  assert.ok(enDusukKat() >= 2, `${enDusukKat()}`)
-  assert.ok(enDusukKat(true) >= 2, `${enDusukKat(true)}`)
+  assert.ok(KAT.normal >= 2, `${KAT.normal}`)
+  assert.ok(KAT.genis >= 2, `${KAT.genis}`)
 })
 test('ekran hesabı', () => {
   yakin(Math.round(pikselMm(REFERANS) * 1e4), 2767) // 24 inç Full HD: 531,3 mm / 1920
@@ -38,6 +38,8 @@ test('ekran hesabı', () => {
   for (const e of EKRANLAR) {
     const o = gorunen(e) / gorunen(REFERANS), ad = `${e.grup} ${e.inc} ${e.ad} ${o}`
     assert.ok(o > 0.7 && o < 1.45, ad)
+    // 24 inçten büyük monitörde gövde küçülmüş görünmez.
+    if (e.grup === 'Monitör' && e.inc > 24) assert.ok(o >= 0.98, ad)
     // 43 inç ve üstü TV'de gövde, 24 inç monitördekinden küçük görünmez (yaygın 960 ve 1920 sayfa genişliğinde).
     if (e.tv && e.inc >= 43 && e.w <= 1920) assert.ok(o >= 0.98, ad)
   }
