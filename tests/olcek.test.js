@@ -18,6 +18,15 @@ test('genişlik arttıkça yazı küçülmez, karar noktalarında karar değerin
     for (let w = 321; w <= 3840; w++) assert.ok(boyut(adim, w, s) >= boyut(adim, w - 1, s) - 1e-9, `${adim} ${w}`)
   }
 })
+test('en büyük ekrandaki değer, dosyadaki karardır', () => {
+  for (const s of SECENEK) for (const [adim, o] of Object.entries(OLCEK)) assert.equal(pxler(adim, s).at(-1), s.tv ? o.tv[s.yogunluk] : o[s.yogunluk])
+})
+test('ekran listesi büyükten küçüğe sıralı', () => {
+  for (const g of new Set(EKRANLAR.map((e) => e.grup))) {
+    const inc = EKRANLAR.filter((e) => e.grup === g).map((e) => e.inc)
+    assert.deepEqual(inc, inc.toSorted((a, b) => b - a))
+  }
+})
 test('başlık sırası her genişlikte korunur', () => {
   const h = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'govde', 'kucuk']
   for (const s of SECENEK) for (let w = 320; w <= 3840; w += 5) for (let i = 1; i < h.length; i++)

@@ -16,7 +16,7 @@ for (const [id, , yogunluk] of URUNLER) test(`${id}: tarayıcının boyutu form�
       expect(px.length).toBeGreaterThan(60)
       for (const [rol, o] of px) {
         const adim = ROLLER.find(([r]) => r === rol)[2]
-        if (typeof adim === 'string') expect(Math.abs(o - boyut(adim, w, { yogunluk, tv })), `${rol} ${w} tv:${tv} ${o}`).toBeLessThan(0.15) // eklenti vw değerini yuvarlar
+        if (typeof adim === 'string') expect(Math.abs(o - boyut(adim, w, { yogunluk, tv })), `${rol} ${w} tv:${tv} ${o}`).toBeLessThan(w * 0.00005 + 0.03) // fluid-tailwind vw payını girdilerin ondalık sayısına (en az iki hane) yuvarlar, sapma en çok 0,005vw
         else expect(o, `${rol} ${w}`).toBeGreaterThanOrEqual(12)
       }
     }
@@ -54,12 +54,14 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   const ekran = async (ad) => page.locator('#ekran').selectOption({ label: ad })
   const tr = (n) => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 })
 
-  await expect(olcum('h1')).toHaveText('60')
+  // En büyük yaygın ekranla açılır
+  await expect(olcum('h1')).toHaveText('104')
+  const h1 = tr(pxler('h1')[1])
   // Aynı 1920 px sayfa: 24 ve 27 inç monitörde px aynı, mm farklı
   await ekran('24 inç Full HD · 1920 px')
   const mm24 = await page.locator('[data-mm=h1]').textContent()
   await ekran('27 inç Full HD · 1920 px')
-  await expect(olcum('h1')).toHaveText('60')
+  await expect(olcum('h1')).toHaveText(h1)
   expect(await page.locator('[data-mm=h1]').textContent()).not.toBe(mm24)
   // 55 inç TV: aynı genişlik, TV ölçeği
   await ekran('55 inç 4K · 1920 px')
@@ -94,10 +96,10 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   await expect(page.locator('[data-cok=h1]')).toHaveText('104')
   await expect(page.locator('[data-mm=h1]')).toHaveText(/^\d+(,\d)?$/)
   await page.getByLabel('Piksel yazın').fill('320')
-  await expect(olcum('h1')).toHaveText('36')
+  await expect(olcum('h1')).toHaveText(tr(pxler('h1')[0]))
   await expect(page.locator('#ekran')).toHaveValue('')
   await page.getByRole('button', { name: 'Sabit px' }).click()
-  await expect(olcum('h1')).toHaveText('60')
+  await expect(olcum('h1')).toHaveText(h1)
   await page.getByRole('button', { name: 'Akışkan' }).click()
   await page.getByLabel('Sayfa genişliği').press('ArrowRight')
   await expect(page.locator('#hesap')).toContainText('321 px')
@@ -108,13 +110,15 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   await page.waitForTimeout(400)
   await page.locator('#oynat').click()
   const w = await page.locator('#genislik').inputValue()
-  expect(+w).toBeGreaterThan(320)
+  expect(+w).toBeLessThan(3840)
+  expect(+w).toBeGreaterThan(1000)
   await page.waitForTimeout(200)
   expect(await page.locator('#genislik').inputValue()).toBe(w)
 
   // İnç tablosu
   await page.getByRole('button', { name: 'Monitör' }).click()
   await expect(page.locator('#ekranlar tr')).toHaveCount(15)
+  await expect(page.locator('#ekranlar tr').first()).toContainText('49 inç')
   await expect(page.getByLabel('TV ölçeğini kullan')).toBeHidden()
   await page.getByRole('button', { name: 'Televizyon' }).click()
   const olcekli = await page.locator('#ekranlar').textContent()

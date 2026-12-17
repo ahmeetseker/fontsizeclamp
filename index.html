@@ -13,7 +13,7 @@
 <main>
   <header class="kap ~dar/genis:~pt-8/20 ~dar/genis:~pb-8/16">
     <h1 class="t-h1" id="baslik" style="max-width:17em">Yazı, ekrana göre kendi boyunu seçer</h1>
-    <p class="t-lead olcu mt-[1em]">Pencereniz <strong id="pencere">…</strong> genişlikte. Üstteki başlık şu an <strong id="baslik-px">…</strong>, bu paragraf <strong id="giris-px">…</strong>. Pencereyi daraltın ya da telefonu yan çevirin, sayılar yazıyla birlikte değişir.</p>
+    <p class="t-lead olcu mt-[1em]">Pencereniz <strong id="pencere">…</strong> genişlikte. Üstteki başlık şu an <strong id="baslik-px">…</strong>, bu paragraf <strong id="giris-px">…</strong>. Pencereyi daraltın, yazı da sayılar da küçülür.</p>
   </header>
 
   <section class="bg-yuzey ~dar/genis:~py-8/16" aria-labelledby="deney-baslik">
@@ -34,13 +34,13 @@
       <div class="mt-[1em] flex flex-wrap items-end gap-x-[1em] gap-y-[.5em]">
         <div class="grow" style="flex-basis:16em">
           <label for="genislik" class="block font-semibold">Sayfa genişliği</label>
-          <input id="genislik" type="range" min="320" max="5120" value="1920">
+          <input id="genislik" type="range" min="320" max="5120" value="3840">
         </div>
         <div>
           <label for="genislik-sayi" class="t-small block">Piksel yazın</label>
-          <input id="genislik-sayi" class="alan t-input" style="width:6.5em" type="number" inputmode="numeric" min="320" max="5120" value="1920">
+          <input id="genislik-sayi" class="alan t-input" style="width:6.5em" type="number" inputmode="numeric" min="320" max="5120" value="3840">
         </div>
-        <button type="button" class="buton t-button" id="oynat">Telefondan 4K’ya oynat</button>
+        <button type="button" class="buton t-button" id="oynat">4K’dan telefona küçült</button>
       </div>
       <div class="mt-[1em] flex flex-wrap items-center gap-[.5em]" role="group" aria-label="Yazı yöntemi">
         <button type="button" class="buton t-button" data-mod="akiskan" aria-pressed="true">Akışkan (clamp)</button>
@@ -60,7 +60,7 @@
       <p class="t-small text-ikincil mt-[.75em]"><span id="olcek-notu"></span> <a id="tam-ekran" href="./ornek/html.html">Örnek sayfayı tam ekranda açın</a></p>
       <table class="tablo mt-[1em]" style="max-width:44em">
         <caption class="text-left t-small text-ikincil">“Şu an” çerçevede ölçülen boyuttur. mm, yazının seçili ekrandaki gerçek boyudur. Satır içi etiketlerin sınırları gövde yazısına göredir.</caption>
-        <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">En küçük</th><th scope="col" class="text-right">Şu an (px)</th><th scope="col" class="text-right">En büyük</th><th scope="col" class="text-right">Şu an (mm)</th></tr></thead>
+        <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">En büyük</th><th scope="col" class="text-right">Şu an (px)</th><th scope="col" class="text-right">En küçük</th><th scope="col" class="text-right">Şu an (mm)</th></tr></thead>
         <tbody id="olcumler"></tbody>
       </table>
     </div>
@@ -75,7 +75,7 @@
     </div>
     <p class="t-h4 mt-[1em] font-mono"><span>clamp(</span><span class="parca" data-parca="min"></span>, <span class="parca" data-parca="orta"></span>, <span class="parca" data-parca="max"></span><span>)</span></p>
     <p class="olcu mt-[1em]" id="hesap"></p>
-    <p class="olcu mt-[1em]">Her etiketin boyutu 320, 1920, 2560 ve 3840 piksel için elle seçildi. Aradaki bütün genişlikleri formül doldurur. SaaS, BI ve AI sayfalarında çok bilgi yan yana durduğu için başlıklar daha küçüktür. Televizyonun ayrı bir ölçeği vardır.</p>
+    <p class="olcu mt-[1em]">Boyut kararı yalnız en büyük ekran, yani 3840 piksel için verildi. 2560, 1920 ve 320 piksel değerleri ondan küçültülerek hesaplandı, aradaki bütün genişlikleri formül doldurur. Ekran küçüldükçe başlık gövde yazısına yaklaşır, böylece telefonda taşmaz. Gövde yazısı 16 pikselin altına inmez. SaaS, BI ve AI sayfalarında çok bilgi yan yana durduğu için başlıklar daha küçüktür. Televizyonun ayrı bir ölçeği vardır.</p>
   </section>
 
   <section class="kap ~dar/genis:~pb-8/20" aria-labelledby="ekran-baslik">
@@ -127,7 +127,7 @@
 
   <section class="kap ~dar/genis:~py-8/20" aria-labelledby="wcag-baslik">
     <h2 class="t-h2" id="wcag-baslik">Okunabilirlik (WCAG 2.2)</h2>
-    <p class="olcu mt-[.5em]">Akışkan yazının bilinen hatası, boyutu yalnız <code>vw</code> ile vermektir. O zaman kullanıcı yakınlaştırsa da yazı yeterince büyümez. Buradaki formüllerde <code>rem</code> payı bu yüzden var.</p>
+    <p class="olcu mt-[.5em]">Akışkan yazının bilinen hatası, boyutu yalnız <code>vw</code> ile vermektir. O zaman kullanıcı yakınlaştırsa da yazı yeterince büyümez. Burada iki önlem var: formüllerde <code>rem</code> payı bulunur ve her formülün bir alt sınırı vardır. En geniş ekranlarda asıl korumayı alt sınır sağlar, çünkü yakınlaştırınca sayfa daralır ve yazı bu sınırın altına inmez.</p>
     <dl class="grid gap-[1.25em] orta:grid-cols-2 mt-[1.5em]">
       <div><dt class="t-h5 font-bold">1.4.4 Yazıyı büyütme</dt><dd class="olcu">Yazı en az 2 katına çıkabilmeli. 2560 piksele kadar %300 yakınlaştırmada en zayıf sonuç <strong id="kat"></strong>. Daha geniş ekranlarda ve TV’de %500 yakınlaştırmayla <strong id="kat-genis"></strong>. Safari %300’de durur, 2560 pikselden geniş pencerede 2 kata ulaşmayabilir.</dd></div>
       <div><dt class="t-h5 font-bold">1.4.3 Kontrast</dt><dd class="olcu">Açık ve koyu temada metin en az 4,5:1 kontrastla çizilir.</dd></div>
@@ -140,7 +140,7 @@
 
   <section class="kap ~dar/genis:~pb-12/24" aria-labelledby="kod-baslik">
     <h2 class="t-h2" id="kod-baslik">Tailwind’de yazılışı</h2>
-    <p class="olcu mt-[.5em]">Her sınıf iki genişliğin arasını yönetir: 320–1920, 1920–2560 ve 2560–3840. Televizyon kendi ölçeğini kullanır.</p>
+    <p class="olcu mt-[.5em]">Her sınıf iki genişliğin arasını yönetir: 2560–3840, 1920–2560 ve 320–1920. Televizyon kendi ölçeğini kullanır.</p>
     <pre class="t-small bg-yuzey rounded-md mt-[1em] p-[1em] overflow-x-auto" tabindex="0" role="region" aria-label="Tailwind kod örneği"><code>.t-h1 {
   @apply ~dar/genis:~text-rahat-h1-dar/rahat-h1-genis
          genis:~genis/qhd:~text-rahat-h1-genis/rahat-h1-qhd

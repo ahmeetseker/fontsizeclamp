@@ -1,7 +1,7 @@
 import './tv.js'
 import { EKRAN, KAT, OLCEK, asama, boyut, clampParcalari, pxler } from './olcek.js'
 import { KUMELER, ROLLER, URUNLER } from './roller.js'
-import { EKRANLAR, GRUPLAR, REFERANS, enYakin, gorunenAci, pikselMm } from './ekranlar.js'
+import { BASLANGIC, EKRANLAR, GRUPLAR, REFERANS, enYakin, gorunenAci, pikselMm } from './ekranlar.js'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -22,7 +22,7 @@ function pencereyiOlc() {
 /* Durum */
 const cerceve = $('#cerceve'), sahne = $('#sahne'), kaydirici = $('#genislik'), sayi = $('#genislik-sayi')
 const EN = +kaydirici.max
-let ekran = REFERANS // null: genişlik elle verildi, en yakın ekran kullanılır
+let ekran = BASLANGIC // null: genişlik elle verildi, en yakın ekran kullanılır
 let genislik = ekran.w, tv = false, mod = 'akiskan', urun = 'html', kume = 'Headings', grup = 'Monitör'
 
 $('#urun').innerHTML = URUNLER.map(([id, ad]) => `<option value="${id}">${ad}</option>`).join('')
@@ -61,7 +61,7 @@ function kumeyiKur() {
   bas($$('[data-kume]'), (b) => b.dataset.kume === kume)
   const d = belge()
   const roller = KUMELER.find(([ad]) => ad === kume)[1].filter(([id]) => d.querySelector(`.t-${id}`))
-  $('#olcumler').innerHTML = roller.map(([id, ad]) => `<tr><th scope="row" class="font-normal">${ad}</th><td class="text-right" data-az="${id}"></td><td class="text-right font-bold" data-olcum="${id}"></td><td class="text-right" data-cok="${id}"></td><td class="text-right" data-mm="${id}"></td></tr>`).join('')
+  $('#olcumler').innerHTML = roller.map(([id, ad]) => `<tr><th scope="row" class="font-normal">${ad}</th><td class="text-right" data-cok="${id}"></td><td class="text-right font-bold" data-olcum="${id}"></td><td class="text-right" data-az="${id}"></td><td class="text-right" data-mm="${id}"></td></tr>`).join('')
   isaretle()
 }
 function isaretle() {
@@ -165,17 +165,17 @@ let kare = 0
 function dur() {
   cancelAnimationFrame(kare)
   kare = 0
-  oynat.textContent = 'Telefondan 4K’ya oynat'
+  oynat.textContent = '4K’dan telefona küçült'
 }
 oynat.addEventListener('click', () => {
   if (kare) return dur()
   oynat.textContent = 'Durdur'
-  tv = false // telefondan başlar
+  tv = false // TV ölçeği 960 pikselden küçükte değişmez
   let ilk
   const adim = (t) => {
     ilk ??= t
     const p = Math.min(1, (t - ilk) / SURE)
-    ayarla(EKRAN.dar * (EKRAN.dev / EKRAN.dar) ** p)
+    ayarla(EKRAN.dev * (EKRAN.dar / EKRAN.dev) ** p)
     if (p < 1) kare = requestAnimationFrame(adim)
     else dur()
   }

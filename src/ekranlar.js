@@ -27,9 +27,13 @@ const ham = [
     ['Projeksiyon', 100, FHD, 1920, 400],
   ]],
 ]
-export const EKRANLAR = ham.flatMap(([grup, liste]) => liste.map(([ad, inc, panel, w, uzaklik]) => ({ grup, ad, inc, panel, w, uzaklik, tv: grup === 'Televizyon' })))
+// Sayfada büyükten küçüğe sıralanır: televizyon, monitör, laptop, tablet, telefon.
+ham.reverse()
+export const EKRANLAR = ham.flatMap(([grup, liste]) => [...liste].sort((a, b) => b[1] - a[1] || b[3] - a[3]).map(([ad, inc, panel, w, uzaklik]) => ({ grup, ad, inc, panel, w, uzaklik, tv: grup === 'Televizyon' })))
 export const GRUPLAR = ham.map(([g]) => g)
 export const REFERANS = EKRANLAR.find((e) => e.inc === 24 && e.w === 1920 && e.grup === 'Monitör')
+/** Sayfa en geniş yaygın monitörle açılır, kullanıcı oradan küçültür. */
+export const BASLANGIC = EKRANLAR.find((e) => e.inc === 32 && e.w === 3840)
 
 /** Sayfadaki 1 pikselin ekrandaki gerçek boyu (mm). */
 export const pikselMm = ({ inc, panel: [w, h], w: css }) => (inc * 25.4 * w) / Math.hypot(w, h) / css

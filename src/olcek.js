@@ -5,27 +5,42 @@
 export const EKRAN = { dar: 320, genis: 1920, qhd: 2560, dev: 3840 }
 export const EKRAN_TV = { tv: 960, genis: 1920, dev: 3840 }
 
-/** Basamaklar: px = [320, 1920, 2560, 3840 genişlikte]. rahat: HTML, Marketing, E-ticaret. yogun: SaaS, BI, AI. */
+/** Kararlar yalnız EN BÜYÜK ekran (3840 px) için verilir. Küçük ekranlar bunlardan aşağı doğru türetilir.
+ *  rahat: HTML, Marketing, E-ticaret. yogun: SaaS, BI, AI. tv: uzaktan izlenen televizyon. */
 export const OLCEK = {
-  vitrin: { satir: 1.08, rahat: [40, 66, 72, 116], yogun: [32, 44, 50, 76], tv: { rahat: 130, yogun: 104 } },
-  h1: { satir: 1.1, rahat: [36, 60, 65, 104], yogun: [28, 38, 43, 66], tv: { rahat: 110, yogun: 88 } },
-  h2: { satir: 1.15, rahat: [28, 44, 49, 76], yogun: [24, 31, 35, 54], tv: { rahat: 84, yogun: 70 } },
-  h3: { satir: 1.25, rahat: [24, 34, 40, 59], yogun: [21, 26, 30, 45], tv: { rahat: 66, yogun: 58 } },
-  h4: { satir: 1.3, rahat: [21, 28, 33, 50], yogun: [19, 23, 27, 40], tv: { rahat: 56, yogun: 52 } },
-  h5: { satir: 1.35, rahat: [19, 24, 29, 44], yogun: [18, 21, 25, 37], tv: { rahat: 50, yogun: 48 } },
-  h6: { satir: 1.4, rahat: [17, 21, 26, 39], yogun: [17, 19, 22, 34], tv: { rahat: 47, yogun: 45 } },
-  rakam: { satir: 1.2, rahat: [28, 40, 46, 70], yogun: [28, 36, 42, 64], tv: { rahat: 96, yogun: 104 } },
-  giris: { satir: 1.5, rahat: [18, 24, 28, 43], yogun: [18, 21, 25, 37], tv: { rahat: 52, yogun: 48 } },
-  uzun: { satir: 1.65, rahat: [18, 22, 26, 39], yogun: [18, 20, 23, 35], tv: { rahat: 48, yogun: 46 } },
-  govde: { satir: 1.6, rahat: [16, 20, 24, 36], yogun: [16, 18, 21, 32], tv: { rahat: 44, yogun: 42 } },
-  arayuz: { satir: 1.45, rahat: [16, 19, 23, 34], yogun: [16, 17, 20, 30], tv: { rahat: 42, yogun: 40 } },
-  kucuk: { satir: 1.5, rahat: [14, 16, 19, 29], yogun: [14, 15, 17, 26], tv: { rahat: 36, yogun: 34 } },
+  vitrin: { satir: 1.08, rahat: 116, yogun: 76, tv: { rahat: 176, yogun: 140 } },
+  h1: { satir: 1.1, rahat: 104, yogun: 66, tv: { rahat: 148, yogun: 119 } },
+  h2: { satir: 1.15, rahat: 76, yogun: 54, tv: { rahat: 113, yogun: 95 } },
+  h3: { satir: 1.25, rahat: 59, yogun: 45, tv: { rahat: 89, yogun: 78 } },
+  h4: { satir: 1.3, rahat: 50, yogun: 40, tv: { rahat: 76, yogun: 70 } },
+  h5: { satir: 1.35, rahat: 44, yogun: 37, tv: { rahat: 68, yogun: 65 } },
+  h6: { satir: 1.4, rahat: 39, yogun: 34, tv: { rahat: 63, yogun: 61 } },
+  rakam: { satir: 1.2, rahat: 70, yogun: 64, tv: { rahat: 130, yogun: 140 } },
+  giris: { satir: 1.5, rahat: 43, yogun: 37, tv: { rahat: 70, yogun: 65 } },
+  uzun: { satir: 1.65, rahat: 39, yogun: 35, tv: { rahat: 65, yogun: 62 } },
+  govde: { satir: 1.6, rahat: 36, yogun: 32, tv: { rahat: 59, yogun: 57 } },
+  arayuz: { satir: 1.45, rahat: 34, yogun: 30, tv: { rahat: 57, yogun: 54 } },
+  kucuk: { satir: 1.5, rahat: 29, yogun: 26, tv: { rahat: 49, yogun: 46 } },
 }
 
-/** TV uzaktan izlenir: yazı, monitördekinden küçük görünmeyecek kadar büyük seçildi (gövde 44 px).
- *  tv değeri 1920 genişlik içindir. 960 bildiren TV'de piksel iki kat iridir, bu yüzden sayı küçülür. */
-const tvPx = (t) => [Number((t / 1.8).toFixed(1)), t, Math.round(t * 1.35)] // ör. 42 → [23.3, 42, 57]
-export const pxler = (adim, { yogunluk = 'rahat', tv = false } = {}) => tv ? tvPx(OLCEK[adim].tv[yogunluk]) : OLCEK[adim][yogunluk]
+/** Gövde yazısının küçülme yolu, EKRAN noktalarıyla aynı sırada: telefon, 1920, 2560, 3840. */
+const GOVDE = { rahat: [16, 20, 24, 36], yogun: [16, 18, 21, 32] }
+/** Ekran küçüldükçe başlıklar gövdeye yaklaşır. 1: en büyük ekrandaki oran korunur. Düşük değer: fark azalır, başlık taşmaz. */
+const FARK = [0.78, 1, 0.93, 1]
+const birHane = (n) => Number(n.toFixed(1))
+
+/** En büyük ekrandaki karardan bütün noktaların px değerleri (küçükten büyüğe sıralı). */
+export function pxler(adim, { yogunluk = 'rahat', tv = false } = {}) {
+  if (tv) {
+    const buyuk = OLCEK[adim].tv[yogunluk]
+    const orta = Math.round(buyuk / 1.35)
+    return [birHane(orta / 1.8), orta, buyuk]
+  }
+  const govde = GOVDE[yogunluk]
+  const oran = OLCEK[adim][yogunluk] / govde.at(-1)
+  const taban = adim === 'kucuk' ? 14 : 16 // okunabilirlik sınırı
+  return govde.map((g, i) => Math.max(taban, birHane(g * oran ** FARK[i])))
+}
 
 const yuvarla = (n, b = 4) => Number(n.toFixed(b))
 export const rem = (px) => `${yuvarla(px / 16)}rem`
