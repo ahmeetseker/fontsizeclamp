@@ -64,6 +64,7 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   // 55 inç TV: aynı genişlik, TV ölçeği
   await ekran('55 inç 4K · 1920 px')
   await expect(olcum('h1')).toHaveText(tr(pxler('h1', { tv: true })[1]))
+  expect(await page.frames()[1].evaluate(() => [innerWidth, innerHeight])).toEqual([1920, 1080])
   await expect(page.locator('#tam-ekran')).toHaveAttribute('href', './ornek/html.html?ekran=tv')
 
   // Her üründe bütün kümeler açılır ve ölçülür
@@ -115,4 +116,33 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   await page.getByLabel('Uzaklık (cm)').fill('500')
   await expect(page.locator('#ekranlar tr').first()).toContainText('500 cm')
   expect(hatalar).toEqual([])
+})
+
+test('TV: BI ve SaaS panosu ilk ekranı doldurur', async ({ page }) => {
+  for (const [width, height] of [[1920, 1080], [960, 540], [3840, 2160]]) {
+    await page.setViewportSize({ width, height })
+    for (const id of ['bi', 'saas']) {
+      await page.goto(`/ornek/${id}.html?ekran=tv`)
+      const o = await page.evaluate(() => {
+        const k = (s) => [...document.querySelectorAll(s)].at(-1).getBoundingClientRect()
+        const kart = k('.t-kpi').right - document.querySelector('.t-kpi').getBoundingClientRect().left
+        return { eksen: k('.pv-app .t-axis').bottom, kart, kpiTasma: [...document.querySelectorAll('.t-kpi')].some((e) => e.scrollWidth > e.clientWidth + 1 || e.getClientRects().length > 1) }
+      })
+      expect(o.kpiTasma, `${id} ${width}`).toBe(false)
+      expect(o.kart, `${id} ${width}`).toBeGreaterThan(width * 0.7)
+      if (id === 'bi') {
+        expect(o.eksen, `${width}`).toBeLessThanOrEqual(height)
+        expect(o.eksen, `${width}`).toBeGreaterThan(height * 0.9)
+      }
+    }
+  }
+})
+
+test('BI grafiğinde çubuk boyu değerle orantılı', async ({ page }) => {
+  for (const ek of ['', '?ekran=tv']) for (const width of [320, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 1080 })
+    await page.goto(`/ornek/bi.html${ek}`)
+    const oran = await page.locator('.pv-bars > div').evaluateAll((d) => d.map((e) => e.querySelector('i').getBoundingClientRect().height / parseFloat(e.textContent.replace(',', '.'))))
+    expect(Math.max(...oran) / Math.min(...oran), `${width}${ek}`).toBeLessThan(1.02)
+  }
 })

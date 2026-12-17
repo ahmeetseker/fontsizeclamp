@@ -35,8 +35,12 @@ test('ekran hesabı', () => {
   assert.ok(gorunenAci(5, 60) > gorunenAci(5, 120))
   for (const e of EKRANLAR) assert.ok(e.w >= 320 && e.w <= 5120)
   const gorunen = (e) => gorunenAci(boyut('govde', e.w, { tv: e.tv }) * pikselMm(e), e.uzaklik)
-  // Yazı hiçbir ekranda monitördekinin %55'inden küçük, %125'inden büyük görünmez (uzaklıklar kabul).
-  for (const e of EKRANLAR) { const o = gorunen(e) / gorunen(REFERANS); assert.ok(o > 0.55 && o < 1.25, `${e.grup} ${e.inc} ${e.ad} ${o}`) }
+  for (const e of EKRANLAR) {
+    const o = gorunen(e) / gorunen(REFERANS), ad = `${e.grup} ${e.inc} ${e.ad} ${o}`
+    assert.ok(o > 0.7 && o < 1.45, ad)
+    // 43 inç ve üstü TV'de gövde, 24 inç monitördekinden küçük görünmez (yaygın 960 ve 1920 sayfa genişliğinde).
+    if (e.tv && e.inc >= 43 && e.w <= 1920) assert.ok(o >= 0.98, ad)
+  }
 })
 test('her örnek sayfada bütün HTML etiketleri ve bilinen roller var', () => {
   const ortak = readFileSync('src/parca/etiketler.html', 'utf8')

@@ -122,8 +122,13 @@ function incTablosu() {
 }
 
 function ciz() {
-  const en = sahne.clientWidth, boy = sahne.clientHeight
-  const oran = Math.min(1, en / genislik)
+  // Yatay ekranlar (laptop, monitör, TV) gerçek en boy oranıyla, tek ekran olarak gösterilir.
+  const en = sahne.clientWidth, tavan = Math.max(380, innerHeight * 0.85)
+  const yatay = ekran && ekran.panel[0] > ekran.panel[1]
+  const yukseklik = yatay ? (genislik * ekran.panel[1]) / ekran.panel[0] : 0
+  const oran = Math.min(1, en / genislik, yatay ? tavan / yukseklik : 1)
+  const boy = yatay ? yukseklik * oran : Math.min(tavan, 800)
+  sahne.style.height = `${boy}px`
   Object.assign(cerceve.style, {
     width: `${genislik}px`, height: `${boy / oran}px`,
     left: `${(en - genislik * oran) / 2}px`, transform: `scale(${oran})`,
@@ -219,7 +224,7 @@ $('#tv-olcek').addEventListener('change', incTablosu)
 
 cerceve.addEventListener('load', cerceveyiKur)
 new ResizeObserver(ciz).observe(sahne)
-addEventListener('resize', pencereyiOlc)
+addEventListener('resize', () => { pencereyiOlc(); ciz() })
 $('#urun').value = urun // tarayıcı geri gelince eski seçimi hatırlamasın
 pencereyiOlc()
 cerceveyiKur()

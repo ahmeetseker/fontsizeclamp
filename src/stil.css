@@ -46,8 +46,7 @@
 }
 
 input[type='range'] { accent-color: var(--vurgu); width: 100%; height: 44px; }
-.sahne { position: relative; overflow: hidden; height: min(72vh, 44em); min-height: 380px; }
-.sahne iframe { position: absolute; top: 0; transform-origin: 0 0; border: 0; background: var(--zemin); }
+/* Yükseklik ana.js'te seçili ekranın en boy oranından gelir. */
+.sahne { position: relative; overflow: hidden; height: 600px; border-radius: 6px; background: var(--cizgi); }
+.sahne iframe { position: absolute; top: 0; transform-origin: 0 0; background: var(--zemin); border: 0; } /* kenarlık sayfa genişliğinden çalar */
 
-.deney { display: grid; gap: 1.5em; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 64rem) { .deney { grid-template-columns: minmax(0, 1fr) 20em; } }

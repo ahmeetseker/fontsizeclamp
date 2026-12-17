@@ -33,12 +33,13 @@
 .pv-table { width: 100%; min-width: 34em; border-collapse: collapse; text-align: start; }
 .pv-table caption { text-align: start; padding-bottom: .5em; }
 .pv-table th, .pv-table td { padding: .5em .8em .5em 0; border-bottom: 1px solid var(--cizgi); text-align: start; vertical-align: top; }
+.pv-table :is(th, td):not(.wrap), .t-kbd { white-space: nowrap; }
 .pv-table td.wrap { min-width: 14em; }
 .pv-chart, .pv-bars, .pv-axis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5em; align-items: end; text-align: center; }
 .pv-chart { height: 8em; }
-.pv-bars { height: 12em; }
+.pv-bars { height: 12em; padding-top: 1.6em; } /* üst boşluk değer etiketi için: çubuklar küçülmeden orantılı kalır */
 .pv-bars > div { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
-.pv-chart i, .pv-bars i { display: block; background: var(--ikincil); border-radius: 3px 3px 0 0; flex-shrink: 1; min-height: 0; }
+.pv-chart i, .pv-bars i { display: block; background: var(--ikincil); border-radius: 3px 3px 0 0; flex: none; }
 .pv-key { display: inline-block; width: .75em; height: .75em; margin-right: .4em; background: var(--ikincil); }
 .pv-msg { max-width: 65ch; }
 .pv-msg.is-user { justify-self: end; }
@@ -69,3 +70,39 @@ pre { background: var(--yuzey); padding: 1em; border-radius: 6px; overflow-x: au
 a.t-link { display: inline-block; padding-block: .15em; }
 .t-sub, .t-sup, .t-rt { line-height: 1; }
 [data-isaret='1'] { outline: 2px dashed var(--vurgu); outline-offset: 3px; }
+
+.pv-grup { display: grid; gap: .8em; align-content: start; min-width: 0; }
+
+/* Geniş monitör: boşluk bırakmak yerine içerik yan yana dizilir. */
+.pv-kok { width: min(100% - 2em, 140em); }
+@media (min-width: 90rem) {
+  .pv-kok { width: min(100% - 5em, 140em); }
+  .pv-specimen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2em 3em; }
+  .pv-specimen > :is(.pv-stack-sm, .table-scroll) { grid-column: 1 / -1; }
+}
+@media (min-width: 150rem) {
+  :root:not([data-ekran='tv']) .pv-app > .pv-page { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2em 3em; }
+  :root:not([data-ekran='tv']) .pv-app > .pv-page > :is(:not(.pv-sec), :has(.pv-bars)) { grid-column: 1 / -1; }
+}
+
+/* Televizyon: menü üstte, önemli içerik ilk ekranda ve tam genişlikte. Ayrıntılar aşağıda kalır. */
+[data-ekran='tv'] .pv-kok { width: 92%; padding-block: 1em; }
+[data-ekran='tv'] .pv-app { grid-template-columns: minmax(0, 1fr); gap: .6em; }
+[data-ekran='tv'] .pv-side .pv-list { display: flex; flex-wrap: wrap; gap: .25em .5em; }
+[data-ekran='tv'] .pv-app > .pv-page { gap: .8em; }
+[data-ekran='tv'] .pv-app > .pv-page > * { order: 2; }
+[data-ekran='tv'] .pv-app > .pv-page > :is(h1, .pv-row:has(h1), .pv-grid, .pv-chat, .pv-sec:has(.pv-bars), .pv-sec:has(> h2 + .table-scroll)) { order: 1; }
+[data-ekran='tv'] .pv-app > .pv-page > .pv-sec:has(.pv-bars) { border: 0; padding: 0; gap: .4em 1em; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
+[data-ekran='tv'] .pv-sec:has(.pv-bars) > :not(.t-chartTitle, .pv-legend) { grid-column: 1 / -1; }
+[data-ekran='tv'] .pv-app .pv-crumb { display: none; }
+[data-ekran='tv'] .pv-app .pv-page > .pv-grid, [data-ekran='tv'] .pv-grid:has(.t-stat) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
+[data-ekran='tv'] .pv-app .pv-page > .pv-grid > .pv-card { padding: .6em .7em; }
+[data-ekran='tv'] .pv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-ekran='tv'] .t-display { max-width: none; }
+[data-ekran='tv'] .pv-kok :is(.t-lead, .t-chatMessage, .pv-msg) { max-width: none; }
+[data-ekran='tv'] .pv-thumb { max-height: 9em; }
+/* Grafik, kalan ekran yüksekliğini doldurur: pano ilk ekrana sığar. */
+[data-ekran='tv'] .pv-bars { height: max(4em, 100vh - 18.9em); }
+[data-ekran='tv'] :is(.pv-specimen, .pv-detail) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2em; }
+[data-ekran='tv'] .pv-specimen > :is(.pv-stack-sm, .table-scroll),
+[data-ekran='tv'] .pv-specimen > form { grid-column: 1 / -1; }

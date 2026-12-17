@@ -48,25 +48,21 @@
         <span class="t-small text-ikincil">Sabit px, 1920 için seçilmiş monitör boyutlarını her ekranda aynen kullanır.</span>
       </div>
 
-      <div class="deney mt-[1.5em]">
-        <div class="min-w-0">
-          <p id="ekran-bilgi" class="mb-[.5em]"></p>
-          <div class="sahne border border-cizgi rounded-md bg-yuzey" id="sahne">
-            <iframe id="cerceve" src="./ornek/html.html" title="Seçilen ürünün örnek sayfası"></iframe>
-          </div>
-          <p class="t-small text-ikincil mt-[.75em]"><span id="olcek-notu"></span> <a id="tam-ekran" href="./ornek/html.html">Örnek sayfayı tam ekranda açın</a></p>
-        </div>
-        <div class="min-w-0">
-          <h3 class="t-h5">Metin kümesi</h3>
-          <div class="flex flex-wrap gap-[.4em] mt-[.5em]" role="group" aria-label="Metin kümesi" id="kumeler"></div>
-          <label class="flex items-center gap-[.5em] min-h-[44px]"><input type="checkbox" id="isaretle" class="w-[1.2em] h-[1.2em]"> Kümeyi sayfada işaretle</label>
-          <table class="tablo">
-            <caption class="text-left t-small text-ikincil">Çerçevede ölçülen boyut. mm, seçili ekrandaki gerçek boydur.</caption>
-            <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">px</th><th scope="col" class="text-right">mm</th></tr></thead>
-            <tbody id="olcumler"></tbody>
-          </table>
-        </div>
+      <h3 class="t-h5 mt-[1.25em]">Metin kümesi</h3>
+      <div class="flex flex-wrap items-center gap-x-[1em] gap-y-[.4em] mt-[.5em]">
+        <div class="flex flex-wrap gap-[.4em]" role="group" aria-label="Metin kümesi" id="kumeler"></div>
+        <label class="flex items-center gap-[.5em] min-h-[44px]"><input type="checkbox" id="isaretle" class="w-[1.2em] h-[1.2em]"> Kümeyi sayfada işaretle</label>
       </div>
+      <p id="ekran-bilgi" class="mt-[1.25em] mb-[.5em]"></p>
+      <div class="sahne" id="sahne">
+        <iframe id="cerceve" src="./ornek/html.html" title="Seçilen ürünün örnek sayfası"></iframe>
+      </div>
+      <p class="t-small text-ikincil mt-[.75em]"><span id="olcek-notu"></span> <a id="tam-ekran" href="./ornek/html.html">Örnek sayfayı tam ekranda açın</a></p>
+      <table class="tablo mt-[1em]" style="max-width:34em">
+        <caption class="text-left t-small text-ikincil">Çerçevede ölçülen boyut. mm, seçili ekrandaki gerçek boydur.</caption>
+        <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">px</th><th scope="col" class="text-right">mm</th></tr></thead>
+        <tbody id="olcumler"></tbody>
+      </table>
     </div>
   </section>
 
@@ -85,7 +81,7 @@
   <section class="kap ~dar/genis:~pb-8/20" aria-labelledby="ekran-baslik">
     <h2 class="t-h2" id="ekran-baslik">İnç değişince ne olur?</h2>
     <p class="olcu mt-[.5em]"><code>clamp()</code> inçi görmez, yalnız sayfa genişliğini görür. 21,5, 24 ve 27 inç Full HD monitörlerin üçü de 1920 piksel bildirir ve aynı boyutu alır. Yazı büyük panelde daha iri basılır, çünkü pikselin kendisi büyüktür.</p>
-    <p class="olcu mt-[.75em]">Televizyon da 1920 bildirir, ama ona birkaç metreden bakılır. Bu yüzden sayfa televizyonu tanıyınca daha büyük bir ölçeğe geçer.</p>
+    <p class="olcu mt-[.75em]">Televizyon da 1920 bildirir, ama ona birkaç metreden bakılır. Bu yüzden sayfa televizyonu tanıyınca iki kat kadar büyük bir yazı ölçeğine ve ekranı dolduran ayrı bir düzene geçer.</p>
     <div class="flex flex-wrap items-end gap-[1em] mt-[1.5em]">
       <div class="flex flex-wrap gap-[.5em]" role="group" aria-label="Ekran türü" id="gruplar"></div>
       <div>
