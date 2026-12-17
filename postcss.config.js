@@ -19,5 +19,9 @@ function olcekCss() {
   return css
 }
 const olcek = { postcssPlugin: 'olcek', Once: (kok, { parse }) => kok.walkAtRules('olcek', (r) => r.replaceWith(parse(olcekCss(), { from: r.source?.input.file }))) }
+// Rol sınıflarının clamp() sonucu --goz ile çarpılır (src/goz.js): font-size: calc(clamp(...) * var(--goz, 1))
+const goz = { postcssPlugin: 'goz', OnceExit: (kok) => kok.walkDecls(/^(font-size|line-height)$/, (d) => {
+  if (d.parent.selector?.includes('.t-') && d.value.startsWith('clamp(')) d.value = `calc(${d.value.replace(/\/\*.*?\*\//g, '').trim()} * var(--goz, 1))`
+}) }
 
-export default { plugins: [olcek, tailwindcss, autoprefixer] }
+export default { plugins: [olcek, tailwindcss, goz, autoprefixer] }

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { EKRAN, EKRAN_TV, KAT, OLCEK, boyut, pxler } from '../src/olcek.js'
 import { ROLLER, URUNLER } from '../src/roller.js'
 import { EKRANLAR, REFERANS, gorunenAci, pikselMm } from '../src/ekranlar.js'
+import { EN_COK, gozKati, tipikUzaklik } from '../src/goz.js'
 import { tvMi } from '../src/tv.js'
 
 const SECENEK = ['rahat', 'yogun'].flatMap((yogunluk) => [{ yogunluk, tv: false }, { yogunluk, tv: true }])
@@ -52,6 +53,19 @@ test('ekran hesabı', () => {
     // 43 inç ve üstü TV'de gövde, 24 inç monitördekinden küçük görünmez (yaygın 960 ve 1920 sayfa genişliğinde).
     if (e.tv && e.inc >= 43 && e.w <= 1920) assert.ok(o >= 0.98, ad)
   }
+})
+test('büyütmeyle listedeki her ekranda gövde en az 24 inç monitördeki kadar görünür, büyük görünen küçülmez', () => {
+  for (const yogunluk of ['rahat', 'yogun']) {
+    const gorunen = (e, k = 1) => gorunenAci(boyut('govde', e.w, { yogunluk, tv: e.tv }) * k * pikselMm(e), e.uzaklik)
+    for (const e of EKRANLAR) {
+      const k = gozKati(e, { yogunluk }), o = gorunen(e) / gorunen(REFERANS)
+      assert.ok(k >= 1 && k < EN_COK, `${e.grup} ${e.inc} ${k}`)
+      assert.ok(gorunen(e, k) / gorunen(REFERANS) > 0.999, `${e.grup} ${e.inc}`)
+      if (o >= 1) assert.equal(k, 1)
+    }
+  }
+  assert.equal(gozKati(REFERANS, { uzaklik: 500 }), EN_COK)
+  assert.deepEqual([tipikUzaklik(6.1, false), tipikUzaklik(27, false), tipikUzaklik(55, true)], [30, 60, 270])
 })
 test('her örnek sayfada bütün HTML etiketleri ve bilinen roller var', () => {
   const ortak = readFileSync('src/parca/etiketler.html', 'utf8')

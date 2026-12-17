@@ -1,4 +1,4 @@
-import './tv.js'
+import { EN_COK, ekranimiKaydet, ekranimiOku, ekranimiUygula, gozKati } from './goz.js'
 import { EKRAN, KAT, OLCEK, asama, boyut, clampParcalari, pxler } from './olcek.js'
 import { KUMELER, ROLLER, URUNLER } from './roller.js'
 import { BASLANGIC, EKRANLAR, GRUPLAR, REFERANS, enYakin, gorunenAci, pikselMm } from './ekranlar.js'
@@ -19,6 +19,25 @@ function pencereyiOlc() {
   $('#giris-px').textContent = `${yaz(olc($('#giris-px').parentElement))} px`
 }
 
+/* Ziyaretçinin kendi ekranı */
+function ekranimiGoster(e, kat) {
+  $('#ekranim-sil').hidden = !e
+  $('#ekranim-sonuc').textContent = !e ? '' : `${yaz(e.inc)} inç, ${yaz(e.uzaklik)} cm: ` + (kat > 1
+    ? `bu sayfada ve tam ekran açtığınız örneklerde yazılar %${Math.round(kat * 100 - 100)} büyütüldü${kat === EN_COK ? ' (en yüksek büyütme)' : ''}.`
+    : 'yazılar yeterince büyük görünüyor, büyütme yapılmadı.')
+  pencereyiOlc()
+}
+$('#ekranim').addEventListener('submit', (o) => {
+  o.preventDefault()
+  const e = ekranimiKaydet($('#ekranim-inc').valueAsNumber, $('#ekranim-uzaklik').valueAsNumber)
+  ekranimiGoster(e, ekranimiUygula(e))
+})
+$('#ekranim-sil').addEventListener('click', () => {
+  $('#ekranim').reset()
+  ekranimiGoster(ekranimiKaydet(null), ekranimiUygula(null))
+  $('#ekranim-inc').focus()
+})
+
 /* Durum */
 const cerceve = $('#cerceve'), sahne = $('#sahne'), kaydirici = $('#genislik'), sayi = $('#genislik-sayi')
 const EN = +kaydirici.max
@@ -35,6 +54,9 @@ $('#gruplar').innerHTML = GRUPLAR.map((g) => dugme('grup', g, g)).join('')
 const kat = (n) => `${yaz(Math.floor(n * 100) / 100, 2)} kat`
 $('#kat').textContent = kat(KAT.normal)
 $('#kat-genis').textContent = kat(KAT.genis)
+
+/** Çerçevedeki ekranın büyütme katsayısı. Elle verilen genişlikte inç bilinmez, büyütme yapılmaz. */
+const buyutme = () => (ekran && mod === 'akiskan' && $('#buyut').checked ? gozKati({ ...ekran, tv }, { yogunluk: YOGUNLUK[urun] }) : 1)
 
 const belge = () => cerceve.contentDocument
 const hazir = () => belge()?.readyState === 'complete' && belge().querySelector('main')
@@ -74,7 +96,9 @@ function isaretle() {
 function cerceveyiOlc() {
   if (!hazir()) return
   const d = belge(), kok = d.documentElement
+  const goz = buyutme()
   kok.dataset.yazi = mod
+  kok.style.setProperty('--goz', goz.toFixed(4))
   if (tv) kok.dataset.ekran = 'tv'
   else delete kok.dataset.ekran
   for (const h of $$('[data-olcum]')) {
@@ -84,8 +108,8 @@ function cerceveyiOlc() {
     // Satır içi etiketler üst yazıya göre boyutlanır; sınırları gövde yazısından hesaplanır.
     const sinir = pxler(typeof adim === 'string' ? adim : 'govde', { yogunluk: YOGUNLUK[urun], tv })
     const k = typeof adim === 'string' ? 1 : adim
-    $(`[data-az="${id}"]`).textContent = yaz(Math.max(sinir[0] * k, 12))
-    $(`[data-cok="${id}"]`).textContent = yaz(sinir.at(-1) * k)
+    $(`[data-az="${id}"]`).textContent = yaz(Math.max(sinir[0] * k * goz, 12))
+    $(`[data-cok="${id}"]`).textContent = yaz(sinir.at(-1) * k * goz)
     $(`[data-mm="${id}"]`).textContent = yaz(px * pikselMm(ekran ?? enYakin(genislik, tv)))
   }
 }
@@ -106,8 +130,9 @@ function formuluYaz() {
     min: `En küçük değer olan ${yaz(min)} px kullanılır.`, max: `En büyük değer olan ${yaz(max)} px kullanılır.`,
     orta: `${yaz(min)} ile ${yaz(max)} arasında kaldığı için aynen kullanılır.`,
   }[etkin]
+  const goz = buyutme()
   const urunAdi = URUNLER.find(([id]) => id === urun)[1]
-  $('#hesap').textContent = `${urunAdi}, ${tv ? 'TV ölçeği' : 'monitör ölçeği'}, ${genislik} px: ${yaz(sabit, 2)} px + genişliğin %${yaz(egim * 100, 2)} kadarı (${yaz(egim * genislik)} px) = ${yaz(ham)} px. ${sonuc}`
+  $('#hesap').textContent = `${urunAdi}, ${tv ? 'TV ölçeği' : 'monitör ölçeği'}, ${genislik} px: ${yaz(sabit, 2)} px + genişliğin %${yaz(egim * 100, 2)} kadarı (${yaz(egim * genislik)} px) = ${yaz(ham)} px. ${sonuc}${goz > 1 ? ` Bu ekranda yazı küçük göründüğü için sonuç ${yaz(goz, 2)} ile çarpılır: ${yaz(Math.min(max, Math.max(min, ham)) * goz)} px.` : ''}`
 }
 
 function incTablosu() {
@@ -121,9 +146,11 @@ function incTablosu() {
   $('#tv-olcek-alan').hidden = grup !== 'Televizyon'
   $('#inc-aciklama').textContent = `${URUNLER.find(([id]) => id === urun)[1]} sayfasında “${rol[1]}” yazısı. Ürünü ve etiketi yukarıdan değiştirebilirsiniz.`
   $('#ekranlar').innerHTML = EKRANLAR.filter((e) => e.grup === grup).map((e) => {
-    const mm = px(e) * pikselMm(e), cm = secilen >= 10 ? secilen : e.uzaklik
+    const cm = secilen >= 10 ? secilen : e.uzaklik
+    const goz = $('#buyut').checked ? gozKati({ ...e, tv: e.tv && tvOlcek }, { yogunluk, uzaklik: cm }) : 1
+    const mm = px(e) * goz * pikselMm(e)
     const oran = gorunenAci(mm, cm) / olcut
-    return `<tr><th scope="row" class="font-semibold">${adi(e)}</th><td>${e.panel.join(' × ')}</td><td>${e.w} px</td><td>${yaz(px(e))} px</td><td>${yaz(mm)} mm</td><td>${yaz(cm)} cm</td><td><span aria-hidden="true" class="inline-block font-bold" style="min-width:2.6em;font-size:${oran.toFixed(3)}em;line-height:1">Aa</span> %${Math.round(oran * 100)}</td></tr>`
+    return `<tr><th scope="row" class="font-semibold">${adi(e)}</th><td>${e.panel.join(' × ')}</td><td>${e.w} px</td><td>${yaz(px(e) * goz)} px${goz > 1 ? ` <span class="t-small text-ikincil">(${yaz(px(e))} × ${yaz(goz, 2)})</span>` : ''}</td><td>${yaz(mm)} mm</td><td>${yaz(cm)} cm</td><td><span aria-hidden="true" class="inline-block font-bold" style="min-width:2.6em;font-size:${oran.toFixed(3)}em;line-height:1">Aa</span> %${Math.round(oran * 100)}</td></tr>`
   }).join('')
 }
 
@@ -141,7 +168,7 @@ function ciz() {
   })
   $('#olcek-notu').textContent = oran < 1 ? `Çerçeve sığsın diye gerçek boyutunun %${Math.round(oran * 100)} kadarında gösteriliyor.` : 'Çerçeve gerçek boyutunda.'
   $('#ekran-bilgi').innerHTML = ekran
-    ? `<strong>${ekran.grup}, ${adi(ekran)}</strong> · panel ${ekran.panel.join(' × ')} · sayfa ${genislik} px · ${tv ? 'TV ölçeği' : 'monitör ölçeği'}`
+    ? `<strong>${ekran.grup}, ${adi(ekran)}</strong> · panel ${ekran.panel.join(' × ')} · sayfa ${genislik} px · ${tv ? 'TV ölçeği' : 'monitör ölçeği'}${buyutme() > 1 ? ` · yazı %${Math.round(buyutme() * 100 - 100)} büyütüldü` : ''}`
     : `<strong>${genislik} px</strong> genişlikte sayfa · ${tv ? 'TV ölçeği' : 'monitör ölçeği'} · mm değerleri en yakın ekrana göre: ${enYakin(genislik, tv).grup}, ${adi(enYakin(genislik, tv))}`
   $('#ekran').value = ekran ? EKRANLAR.indexOf(ekran) : ''
   $('#tam-ekran').href = `./ornek/${urun}.html${tv ? '?ekran=tv' : ''}`
@@ -227,12 +254,17 @@ $('#gruplar').addEventListener('click', (e) => {
 })
 $('#uzaklik').addEventListener('input', incTablosu)
 $('#tv-olcek').addEventListener('change', incTablosu)
+$('#buyut').addEventListener('change', () => { ciz(); incTablosu() })
 
 cerceve.addEventListener('load', cerceveyiKur)
 new ResizeObserver(ciz).observe(sahne)
 addEventListener('resize', () => { pencereyiOlc(); ciz() })
 $('#urun').value = urun // tarayıcı geri gelince eski seçimi hatırlamasın
-pencereyiOlc()
+{
+  const e = ekranimiOku()
+  if (e) { $('#ekranim-inc').value = e.inc; $('#ekranim-uzaklik').value = e.uzaklik }
+  ekranimiGoster(e, ekranimiUygula(e))
+}
 cerceveyiKur()
 ciz()
 incTablosu()

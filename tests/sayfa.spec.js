@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { boyut, pxler } from '../src/olcek.js'
+import { EN_COK, gozKati } from '../src/goz.js'
+import { EKRANLAR } from '../src/ekranlar.js'
 import { KUMELER, ROLLER, URUNLER } from '../src/roller.js'
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -45,6 +47,53 @@ test('metin aralığı artınca sayfa taşmaz (1.4.12)', async ({ page }) => {
   }
 })
 
+test('en yüksek büyütmede sayfa taşmaz, metin aralığı artınca da', async ({ page }) => {
+  for (const yol of SAYFALAR) for (const [w, ek] of [[320, ''], [375, ''], [744, ''], [1024, ''], [1440, ''], [2560, ''], [960, '?ekran=tv'], [1920, '?ekran=tv'], [3840, '?ekran=tv']]) {
+    await page.setViewportSize({ width: w, height: 900 })
+    await page.goto(yol + ek)
+    await page.evaluate((k) => document.documentElement.style.setProperty('--goz', k), EN_COK)
+    expect(await tasma(page), `${yol} ${w}${ek}`).toBeLessThanOrEqual(0)
+    await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' })
+    if (w === 320) expect(await tasma(page), `${yol} aralıklı`).toBeLessThanOrEqual(0)
+  }
+})
+
+test('kendi ekranım: inç girilince yazı büyür, hatırlanır, kaldırılır', async ({ browser }) => {
+  // 17,3 inç Full HD laptop
+  const baglam = await browser.newContext({ viewport: { width: 1920, height: 900 }, screen: { width: 1920, height: 1080 } })
+  const page = await baglam.newPage()
+  const govde = () => page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize))
+  const e = EKRANLAR.find((x) => x.inc === 17.3)
+  const beklenen = 20 * gozKati(e)
+  await page.goto('/')
+  expect(await govde()).toBeCloseTo(20, 0)
+  await page.getByLabel('Ekranınız kaç inç?').fill('17.3')
+  await page.getByRole('button', { name: 'Yazıları ayarla' }).click()
+  await expect(page.locator('#ekranim-sonuc')).toContainText('%27 büyütüldü')
+  expect(Math.abs((await govde()) - beklenen)).toBeLessThan(0.2)
+  const r = await new AxeBuilder({ page }).withTags(WCAG).analyze()
+  expect(r.violations.map((v) => v.id)).toEqual([])
+  // Yeniden açılışta ve örnek sayfada geçerli. Pencere daralsa da (yakınlaştırma) katsayı değişmez.
+  await page.goto('/ornek/html.html')
+  expect(Math.abs((await govde()) - beklenen)).toBeLessThan(0.2)
+  await page.setViewportSize({ width: 320, height: 900 })
+  expect(Math.abs((await govde()) - 16 * gozKati(e))).toBeLessThan(0.2)
+  await page.setViewportSize({ width: 1920, height: 900 })
+  await page.goto('/')
+  await expect(page.getByLabel('Ekranınız kaç inç?')).toHaveValue('17.3')
+  // Deneydeki çerçeve ziyaretçinin değil, seçilen ekranın katsayısını kullanır.
+  await expect(page.locator('[data-olcum=h1]')).toHaveText('104')
+  await page.getByRole('button', { name: 'Ayarı kaldır' }).click()
+  expect(await govde()).toBeCloseTo(20, 0)
+  await page.reload()
+  expect(await govde()).toBeCloseTo(20, 0)
+  // Bozuk kayıt sayfayı bozmaz
+  await page.evaluate(() => localStorage.setItem('akiskan-yazi-ekran', '{"inc":"x"}'))
+  await page.reload()
+  expect(await govde()).toBeCloseTo(20, 0)
+  await baglam.close()
+})
+
 test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({ page }) => {
   const hatalar = []
   page.on('pageerror', (e) => hatalar.push(e.message))
@@ -63,6 +112,15 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   await ekran('27 inç Full HD · 1920 px')
   await expect(olcum('h1')).toHaveText(h1)
   expect(await page.locator('[data-mm=h1]').textContent()).not.toBe(mm24)
+  // Küçük monitörde yazı büyütülür, kutu kapatılınca clamp() değerine döner
+  await ekran('21,5 inç Full HD · 1920 px')
+  const goz = gozKati(EKRANLAR.find((e) => e.inc === 21.5))
+  expect(goz).toBeGreaterThan(1.1)
+  await expect.poll(async () => Math.abs(parseFloat((await olcum('h1').textContent()).replace(',', '.')) - pxler('h1')[1] * goz)).toBeLessThan(0.2)
+  await expect(page.locator('#hesap')).toContainText('ile çarpılır')
+  await page.getByLabel('Küçük görünen yazıyı büyüt').uncheck()
+  await expect(olcum('h1')).toHaveText(h1)
+  await page.getByLabel('Küçük görünen yazıyı büyüt').check()
   // 55 inç TV: aynı genişlik, TV ölçeği
   await ekran('55 inç 4K · 1920 px')
   await expect(olcum('h1')).toHaveText(tr(pxler('h1', { tv: true })[1]))
@@ -120,7 +178,12 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
   await expect(page.locator('#ekranlar tr')).toHaveCount(15)
   await expect(page.locator('#ekranlar tr').first()).toContainText('49 inç')
   await expect(page.getByLabel('TV ölçeğini kullan')).toBeHidden()
-  await page.getByRole('button', { name: 'Televizyon' }).click()
+  // Paragraf hiçbir ekranda 24 inç monitördekinden küçük görünmez
+  await page.locator('#rol').selectOption('paragraph')
+  for (const g of ['Monitör', 'Laptop', 'Tablet', 'Telefon', 'Televizyon']) {
+    await page.getByRole('button', { name: g, exact: true }).click()
+    for (const t of await page.locator('#ekranlar td:last-child').allTextContents()) expect(+t.split('%')[1], `${g} ${t}`).toBeGreaterThanOrEqual(100)
+  }
   const olcekli = await page.locator('#ekranlar').textContent()
   await page.getByLabel('TV ölçeğini kullan').uncheck()
   expect(await page.locator('#ekranlar').textContent()).not.toBe(olcekli)
@@ -130,10 +193,12 @@ test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({
 })
 
 test('TV: BI ve SaaS panosu ilk ekranı doldurur', async ({ page }) => {
-  for (const [width, height] of [[1920, 1080], [960, 540], [3840, 2160]]) {
+  // Son sütun: listedeki en yüksek TV büyütmesi (32 inç Full HD, 55 inç ölçeksiz)
+  for (const [width, height, goz] of [[1920, 1080, 1], [960, 540, 1], [3840, 2160, 1], [1920, 1080, 1.08], [3840, 2160, 1.25]]) {
     await page.setViewportSize({ width, height })
     for (const id of ['bi', 'saas']) {
       await page.goto(`/ornek/${id}.html?ekran=tv`)
+      await page.evaluate((k) => document.documentElement.style.setProperty('--goz', k), goz)
       const o = await page.evaluate(() => {
         const k = (s) => [...document.querySelectorAll(s)].at(-1).getBoundingClientRect()
         const kart = k('.t-kpi').right - document.querySelector('.t-kpi').getBoundingClientRect().left

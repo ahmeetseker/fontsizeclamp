@@ -58,11 +58,13 @@
         <iframe id="cerceve" src="./ornek/html.html" title="Seçilen ürünün örnek sayfası"></iframe>
       </div>
       <p class="t-small text-ikincil mt-[.75em]"><span id="olcek-notu"></span> <a id="tam-ekran" href="./ornek/html.html">Örnek sayfayı tam ekranda açın</a></p>
-      <table class="tablo mt-[1em]" style="max-width:44em">
-        <caption class="text-left t-small text-ikincil">“Şu an” çerçevede ölçülen boyuttur. mm, yazının seçili ekrandaki gerçek boyudur. Satır içi etiketlerin sınırları gövde yazısına göredir.</caption>
-        <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">En büyük</th><th scope="col" class="text-right">Şu an (px)</th><th scope="col" class="text-right">En küçük</th><th scope="col" class="text-right">Şu an (mm)</th></tr></thead>
-        <tbody id="olcumler"></tbody>
-      </table>
+      <div class="overflow-x-auto mt-[1em]" role="region" aria-label="Etiket boyutları" tabindex="0">
+        <table class="tablo" style="max-width:44em">
+          <caption class="text-left t-small text-ikincil">“Şu an” çerçevede ölçülen boyuttur. mm, yazının seçili ekrandaki gerçek boyudur. Satır içi etiketlerin sınırları gövde yazısına göredir. Seçili ekranda yazı büyütülüyorsa sınırlar da büyütülmüş yazılır.</caption>
+          <thead class="t-small text-ikincil"><tr><th scope="col">Etiket</th><th scope="col" class="text-right">En büyük</th><th scope="col" class="text-right">Şu an (px)</th><th scope="col" class="text-right">En küçük</th><th scope="col" class="text-right">Şu an (mm)</th></tr></thead>
+          <tbody id="olcumler"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -82,12 +84,31 @@
     <h2 class="t-h2" id="ekran-baslik">İnç değişince ne olur?</h2>
     <p class="olcu mt-[.5em]"><code>clamp()</code> inçi görmez, yalnız sayfa genişliğini görür. 21,5, 24 ve 27 inç Full HD monitörlerin üçü de 1920 piksel bildirir ve aynı boyutu alır. Yazı büyük panelde daha iri basılır, çünkü pikselin kendisi büyüktür.</p>
     <p class="olcu mt-[.75em]">Televizyon da 1920 bildirir, ama ona birkaç metreden bakılır. Bu yüzden sayfa televizyonu tanıyınca iki kat kadar büyük bir yazı ölçeğine ve ekranı dolduran ayrı bir düzene geçer.</p>
+    <p class="olcu mt-[.75em]">İnç bilinirse küçük görünen yazı düzeltilebilir. Gövde yazısı 24 inç monitördekinden küçük görünen ekranda bütün yazılar aynı oranda büyütülür, iri görünen ekranda hiçbir şey değişmez.</p>
+    <form id="ekranim" class="bg-yuzey rounded-md p-[1em] mt-[1.5em]" aria-labelledby="ekranim-baslik">
+      <h3 class="t-h5" id="ekranim-baslik">Kendi ekranınızda deneyin</h3>
+      <div class="flex flex-wrap items-end gap-[1em] mt-[.5em]">
+        <div>
+          <label for="ekranim-inc" class="t-small block">Ekranınız kaç inç?</label>
+          <input id="ekranim-inc" class="alan t-input" style="width:8em" type="number" inputmode="decimal" min="4" max="150" step="0.1" required>
+        </div>
+        <div>
+          <label for="ekranim-uzaklik" class="t-small block">Gözünüze uzaklığı (cm), boşsa tipik</label>
+          <input id="ekranim-uzaklik" class="alan t-input" style="width:8em" type="number" inputmode="numeric" min="10" max="2000">
+        </div>
+        <button type="submit" class="buton t-button">Yazıları ayarla</button>
+        <button type="button" class="buton t-button" id="ekranim-sil" hidden>Ayarı kaldır</button>
+      </div>
+      <p id="ekranim-sonuc" role="status" class="mt-[.5em]"></p>
+      <p class="t-small text-ikincil">Bilgi yalnız bu tarayıcıda saklanır. Başka ekrana geçince yeniden girin.</p>
+    </form>
     <div class="flex flex-wrap items-end gap-[1em] mt-[1.5em]">
       <div class="flex flex-wrap gap-[.5em]" role="group" aria-label="Ekran türü" id="gruplar"></div>
       <div>
         <label for="uzaklik" class="t-small block">Uzaklık (cm), boşsa tipik</label>
         <input id="uzaklik" class="alan t-input" style="width:8em" type="number" inputmode="numeric" min="10" max="2000">
       </div>
+      <label class="flex items-center gap-[.5em] min-h-[44px]"><input type="checkbox" id="buyut" checked class="w-[1.2em] h-[1.2em]"> Küçük görünen yazıyı büyüt</label>
       <label class="flex items-center gap-[.5em] min-h-[44px]" id="tv-olcek-alan"><input type="checkbox" id="tv-olcek" checked class="w-[1.2em] h-[1.2em]"> TV ölçeğini kullan</label>
     </div>
     <div class="overflow-x-auto mt-[1em]" role="region" aria-labelledby="ekran-baslik" tabindex="0">
@@ -97,7 +118,7 @@
         <tbody id="ekranlar"></tbody>
       </table>
     </div>
-    <p class="t-small text-ikincil olcu mt-[1em]">%100, aynı yazının 24 inç Full HD monitörde 60 cm’den görünen boyudur. Uzaklıklar ve sayfa genişlikleri yaygın durumlar için kabuldür, cihazın ölçek ayarı bunları değiştirir.</p>
+    <p class="t-small text-ikincil olcu mt-[1em]">%100, aynı yazının 24 inç Full HD monitörde 60 cm’den görünen boyudur. Büyütme gövde yazısından hesaplanır ve en çok 1,5 kattır. Başlıklar küçük ekranda taşmasın diye %100’ün altında kalabilir. Uzaklıklar ve sayfa genişlikleri yaygın durumlar için kabuldür, cihazın ölçek ayarı bunları değiştirir.</p>
   </section>
 
   <section class="bg-yuzey ~dar/genis:~py-8/20" aria-labelledby="deger-baslik">
@@ -116,7 +137,7 @@
         <div>
           <h3 class="t-h3">Yapamadığı</h3>
           <ul class="list-disc pl-[1.2em] mt-[.5em] grid gap-[.5em] olcu">
-            <li>İnçi ve izleyicinin uzaklığını bilemez. Televizyon için ayrı ölçek gerekir. Bu sayfa televizyonu tarayıcının kendini tanıttığı metinden anlar, kendini tanıtmayan televizyon monitör boyutlarını alır.</li>
+            <li>İnçi ve izleyicinin uzaklığını bilemez, bunu ziyaretçiye sormak gerekir. Televizyon için ayrı ölçek gerekir. Bu sayfa televizyonu tarayıcının kendini tanıttığı metinden anlar, kendini tanıtmayan televizyon monitör boyutlarını alır.</li>
             <li>Yoğun tablo ve yönetim panellerinde sabit boyut çoğu zaman daha kullanışlıdır.</li>
             <li>Kullandığımız fluid-tailwind eklentisi Tailwind 3 içindir. Tailwind 4’te aynı <code>clamp()</code> değerleri tema değişkeni olarak yazılır.</li>
           </ul>
