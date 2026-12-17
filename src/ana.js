@@ -100,7 +100,7 @@ function cerceveyiOlc() {
   const d = belge(), kok = d.documentElement
   const goz = buyutme()
   kok.dataset.yazi = mod
-  kok.style.setProperty('--goz', goz.toFixed(4))
+  kok.style.setProperty('--goz', goz)
   if (tv) kok.dataset.ekran = 'tv'
   else delete kok.dataset.ekran
   for (const h of $$('[data-olcum]')) {

@@ -31,7 +31,7 @@ export function ekranimiUygula(e = ekranim) {
   ekranim = e
   const kok = document.documentElement
   const kat = e ? gozKati({ w: innerWidth, tv: tvEkran() }, { yogunluk: kok.dataset.yogunluk, uzaklik: e.uzaklik, mm: e.mm }) : 1
-  kok.style.setProperty('--goz', kat.toFixed(4))
+  kok.style.setProperty('--goz', kat)
   return kat
 }
 export function ekranimiKaydet(inc, uzaklik) {
