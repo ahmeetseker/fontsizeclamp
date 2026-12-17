@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr" data-yogunluk="yogun">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BI örnek sayfası · Akışkan yazı</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/stil.css">
+<link rel="stylesheet" href="/src/ornek.css">
+<script type="module" src="/src/tv.js"></script>
+</head>
+<body class="t-body">
+<main class="kap pv-page pv-kok">
+<div class="pv-app">
+  <div class="pv-side">
+    <ul class="pv-list" aria-label="Örnek kenar menü">
+      <li class="t-nav is-current" data-rol="nav">Panolar</li>
+      <li class="t-nav" data-rol="nav">Raporlar</li>
+      <li class="t-nav" data-rol="nav">Veri kaynakları</li>
+      <li class="t-nav" data-rol="nav">Uyarılar</li>
+    </ul>
+  </div>
+  <div class="pv-page">
+    <ol class="pv-crumb t-breadcrumb" data-rol="breadcrumb"><li>Analitik</li><li>Panolar</li><li>Satış</li></ol>
+    <div class="pv-row"><h1 class="t-h1" data-rol="h1">Satış panosu</h1><span class="pv-badge t-badge" data-rol="badge">Canlı veri</span></div>
+    <p class="t-lead" data-rol="lead">Gelir, sipariş ve dönüşüm göstergelerini bölge ve müşteri segmentine göre izleyin.</p>
+    <div class="pv-row" role="group" aria-label="Örnek filtreler"><span class="pv-chip t-filterChip" data-rol="filterChip">Son 30 gün</span><span class="pv-chip t-filterChip" data-rol="filterChip">Tüm bölgeler</span><span class="pv-chip t-filterChip" data-rol="filterChip">Kurumsal</span></div>
+    <div class="pv-tabs"><span class="t-tab is-current" data-rol="tab">Genel</span><span class="t-tab" data-rol="tab">Bölgeler</span><span class="t-tab" data-rol="tab">Ürünler</span><span class="t-tab" data-rol="tab">Kohortlar</span></div>
+    <div class="pv-grid">
+      <div class="pv-card"><span class="t-kpiLabel" data-rol="kpiLabel">Gelir</span><span class="t-kpi" data-rol="kpi">2,4 M ₺</span><span class="t-delta" data-rol="delta">▲ %12,4 geçen aya göre</span></div>
+      <div class="pv-card"><span class="t-kpiLabel" data-rol="kpiLabel">Sipariş</span><span class="t-kpi" data-rol="kpi">18.204</span><span class="t-delta" data-rol="delta">▲ %4,1 geçen aya göre</span></div>
+      <div class="pv-card"><span class="t-kpiLabel" data-rol="kpiLabel">Dönüşüm oranı</span><span class="t-kpi" data-rol="kpi">%3,2</span><span class="t-delta" data-rol="delta">▼ %0,3 geçen aya göre</span></div>
+    </div>
+    <section class="pv-sec">
+      <h2 class="t-chartTitle" data-rol="chartTitle">Aylık gelir</h2>
+      <div class="pv-legend"><span class="t-chartLegend" data-rol="chartLegend"><i class="pv-key"></i>Toplam gelir, ₺</span></div>
+      <div class="pv-bars" aria-hidden="true">
+        <div><span class="t-dataLabel" data-rol="dataLabel">1,2 M</span><i style="height:48%"></i></div>
+        <div><span class="t-dataLabel" data-rol="dataLabel">1,6 M</span><i style="height:64%"></i></div>
+        <div><span class="t-dataLabel" data-rol="dataLabel">1,4 M</span><i style="height:56%"></i></div>
+        <div><span class="t-dataLabel" data-rol="dataLabel">1,9 M</span><i style="height:76%"></i></div>
+        <div><span class="t-dataLabel" data-rol="dataLabel">2,1 M</span><i style="height:84%"></i></div>
+        <div><span class="t-dataLabel" data-rol="dataLabel">2,4 M</span><i style="height:96%"></i></div>
+      </div>
+      <div class="pv-axis"><span class="t-axis" data-rol="axis">May</span><span class="t-axis" data-rol="axis">Haz</span><span class="t-axis" data-rol="axis">Tem</span><span class="t-axis" data-rol="axis">Ağu</span><span class="t-axis" data-rol="axis">Eyl</span><span class="t-axis" data-rol="axis">Eki</span></div>
+      <p class="t-caption" data-rol="caption">Kaynak: satış veri ambarı · son güncelleme 09:00</p>
+    </section>
+    <div class="pv-note"><p class="t-notification" data-rol="notification">Ege bölgesinde gelir hedefin %8 altında. Uyarı kuralı 2 gündür tetikleniyor.</p></div>
+    <section class="pv-sec">
+      <h3 class="t-h3" data-rol="h3">Bölge performansı</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Bölge performansı tablosu, yatay kaydırılabilir">
+        <table class="pv-table">
+          <thead><tr><th class="t-th" data-rol="th" scope="col">Bölge</th><th class="t-th" data-rol="th" scope="col">Gelir</th><th class="t-th" data-rol="th" scope="col">Hedef</th><th class="t-th" data-rol="th" scope="col">Durum</th><th class="t-th" data-rol="th" scope="col">Açıklama</th></tr></thead>
+          <tbody>
+            <tr><td class="t-td" data-rol="td">Marmara</td><td class="t-td" data-rol="td">1.120.400 ₺</td><td class="t-td" data-rol="td">%104</td><td><span class="pv-badge t-badge" data-rol="badge">Hedefte</span></td><td class="t-td wrap" data-rol="td">Kurumsal yenilemeler ve iki büyük çerçeve sözleşmesi</td></tr>
+            <tr><td class="t-td" data-rol="td">Ege</td><td class="t-td" data-rol="td">412.900 ₺</td><td class="t-td" data-rol="td">%92</td><td><span class="pv-badge t-badge" data-rol="badge">Altında</span></td><td class="t-td wrap" data-rol="td">Bayi stoklarındaki gecikme, ekim ortasında çözüldü</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="pv-sec">
+      <h4 class="t-h4" data-rol="h4">Uyarı kuralları</h4>
+      <label class="t-label" data-rol="label" for="bi-threshold">Hedeften sapma eşiği</label>
+      <input class="pv-input t-input" data-rol="input" id="bi-threshold" value="%5" autocomplete="off">
+      <p class="t-helper" data-rol="helper">Eşik aşıldığında bölge sorumlusuna bildirim gider.</p>
+      <div class="pv-row"><button type="button" class="pv-btn t-button" data-rol="button">Kuralı kaydet</button><a class="t-link" data-rol="link" href="#">Bütün kurallar</a><span class="pv-tip t-tooltip" data-rol="tooltip">Veri 09:00'da yenilendi</span></div>
+      <ul class="pv-menu pv-list" aria-label="Örnek dışa aktarma menüsü"><li class="t-menuItem" data-rol="menuItem">CSV olarak indir</li><li class="t-menuItem" data-rol="menuItem">PDF rapor oluştur</li><li class="t-menuItem" data-rol="menuItem">Panoyu paylaş</li></ul>
+    </section>
+    <section class="pv-sec">
+      <h5 class="t-h5" data-rol="h5">Notlar</h5>
+      <p class="t-paragraph" data-rol="paragraph">Gelir, iadeler düşüldükten sonraki net tutardır. Dönüşüm oranı oturum başına sipariş sayısıyla hesaplanır.</p>
+      <h6 class="t-h6" data-rol="h6">Tanımlar</h6>
+      <p class="t-body" data-rol="body">KOBİ: yıllık cirosu 125 M ₺ altındaki işletmeler.</p>
+    </section>
+    <div class="pv-card"><p class="t-emptyTitle" data-rol="emptyTitle">Bu filtreyle veri yok</p><p class="t-body" data-rol="body">Tarih aralığını genişletin ya da segment filtresini kaldırın.</p></div>
+  </div>
+</div>
+<section class="pv-sec pv-specimen">
+<hgroup class="pv-stack-sm"><h2 class="t-h2" data-rol="h2">Bütün HTML etiketleri</h2><p class="t-hgroupSub" data-rol="hgroupSub">Aynı etiketler, bu ürünün ölçeğiyle</p></hgroup>
+<!--etiketler-->
+</section>
+<p class="t-small" data-rol="small">Bu bir örnek sayfadır. İçerik gerçek değildir, düğmeler işlem yapmaz.</p>
+</main>
+</body>
+</html>

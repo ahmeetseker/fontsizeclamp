@@ -1,21 +1,22 @@
 import fluidPaket, { extract } from 'fluid-tailwind'
-import { EKRAN, OLCEK, rem } from './src/olcek.js'
+import { EKRAN, EKRAN_TV, OLCEK, pxler, rem } from './src/olcek.js'
 
 // Paket CommonJS: Node ESM'de asıl eklenti .default altında kalır. Bu satır olmazsa eklenti sessizce çalışmaz.
 const fluid = fluidPaket.default ?? fluidPaket
 
-// Her rol üç adla çıkar: h1-dar, h1-genis, h1-dev
+// Her basamak üç adla çıkar: rahat-h1-dar, rahat-h1-genis, rahat-h1-dev. TV için: tv-rahat-h1-tv ...
 const fontSize = {}
-for (const [rol, { px, satir }] of Object.entries(OLCEK))
-  Object.keys(EKRAN).forEach((e, i) => {
-    fontSize[`${rol}-${e}`] = [rem(px[i]), { lineHeight: rem(px[i] * satir) }]
+for (const [adim, { satir }] of Object.entries(OLCEK)) for (const yogunluk of ['rahat', 'yogun']) for (const tv of [false, true])
+  Object.keys(tv ? EKRAN_TV : EKRAN).forEach((e, i) => {
+    const px = pxler(adim, { yogunluk, tv })[i]
+    fontSize[`${tv ? 'tv-' : ''}${yogunluk}-${adim}-${e}`] = [rem(px), { lineHeight: rem(px * satir) }]
   })
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: { files: ['./*.html', './src/**/*.js'], extract },
+  content: { files: ['./*.html', './ornek/*.html', './src/**/*.{js,html}'], extract },
   theme: {
-    screens: { dar: rem(EKRAN.dar), orta: '56rem', genis: rem(EKRAN.genis), dev: rem(EKRAN.dev) },
+    screens: { dar: rem(EKRAN.dar), orta: '56rem', tv: rem(EKRAN_TV.tv), genis: rem(EKRAN.genis), dev: rem(EKRAN.dev) },
     fontSize,
     fontFamily: {
       sans: ['"Atkinson Hyperlegible Next Variable"', 'system-ui', 'sans-serif'],

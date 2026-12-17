@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr" data-yogunluk="yogun">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI örnek sayfası · Akışkan yazı</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/stil.css">
+<link rel="stylesheet" href="/src/ornek.css">
+<script type="module" src="/src/tv.js"></script>
+</head>
+<body class="t-body">
+<main class="kap pv-page pv-kok">
+<div class="pv-app">
+  <div class="pv-side">
+    <ul class="pv-list" aria-label="Örnek kenar menü">
+      <li class="t-nav is-current" data-rol="nav">Asistan</li>
+      <li class="t-nav" data-rol="nav">Konuşmalar</li>
+      <li class="t-nav" data-rol="nav">Kaynaklar</li>
+      <li class="t-nav" data-rol="nav">Otomasyonlar</li>
+    </ul>
+  </div>
+  <div class="pv-page">
+    <ol class="pv-crumb t-breadcrumb" data-rol="breadcrumb"><li>Çalışma alanı</li><li>Satış ekibi</li><li>Asistan</li></ol>
+    <div class="pv-row"><h1 class="t-h1" data-rol="h1">Satış asistanı</h1><span class="pv-badge t-badge" data-rol="badge">Taslak modu</span></div>
+    <p class="t-lead" data-rol="lead">Satış verilerinizi sorun; yanıtlar kaynaklarıyla gelir, değişiklikler onayınızdan sonra uygulanır.</p>
+    <p class="t-caption" data-rol="caption">Kapsam: Satış veri ambarı · Kiracı: Lumen A.Ş. · Mod: taslak (onaysız değişiklik yapılmaz)</p>
+    <div class="pv-tabs"><span class="t-tab is-current" data-rol="tab">Sohbet</span><span class="t-tab" data-rol="tab">Taslaklar</span><span class="t-tab" data-rol="tab">Geçmiş</span></div>
+    <div class="pv-chat" role="log" aria-label="Örnek konuşma">
+      <div class="pv-msg is-user">
+        <p class="t-chatMeta" data-rol="chatMeta">Siz · 14:30</p>
+        <p class="t-chatMessage" data-rol="chatMessage">Geçen ayın satışlarını bölgeye göre özetler misin?</p>
+      </div>
+      <div class="pv-msg">
+        <p class="t-chatMeta" data-rol="chatMeta">Asistan · 14:31 · 2 araç çağrısı</p>
+        <ol class="pv-steps" aria-label="Araç olayları">
+          <li class="t-toolStep" data-rol="toolStep">✓ satis_2026_q3 tablosu okundu · 1,2 sn</li>
+          <li class="t-toolStep" data-rol="toolStep">✓ Bölgeye göre gruplandı · 0,4 sn</li>
+        </ol>
+        <p class="t-chatMessage" data-rol="chatMessage">Ekimde toplam gelir 2,4 M ₺ oldu. En yüksek artış Marmara'da (%18), tek düşüş Ege'de (−%3); Ege'deki düşüş bayi stoklarındaki gecikmeyle örtüşüyor.</p>
+        <div class="pv-row" role="group" aria-label="Kaynaklar"><span class="pv-chip t-citation" data-rol="citation">[1] satis_2026_q3.csv</span><span class="pv-chip t-citation" data-rol="citation">[2] hedefler_2026.xlsx</span></div>
+      </div>
+      <div class="pv-card pv-decision">
+        <p class="t-decisionTitle" data-rol="decisionTitle">Rapor taslağı ekiple paylaşılsın mı?</p>
+        <p class="t-body" data-rol="body">Taslak sürüm 2 · 3 grafik, 1 tablo eklendi.</p>
+        <div class="pv-row"><button type="button" class="pv-btn t-button" data-rol="button">Önce / sonra incele</button><button type="button" class="pv-btn t-button" data-rol="button">Paylaş</button></div>
+        <p class="t-helper" data-rol="helper">Paylaşım için onayınız gerekir; sürüm geçmişinden geri alınabilir.</p>
+      </div>
+    </div>
+    <div class="pv-row" role="group" aria-label="Örnek öneriler"><span class="pv-chip t-suggestion" data-rol="suggestion">Gelir trendini göster</span><span class="pv-chip t-suggestion" data-rol="suggestion">Hedeflerle karşılaştır</span><span class="pv-chip t-suggestion" data-rol="suggestion">Ege için neden sor</span></div>
+    <label class="t-label" data-rol="label" for="ai-prompt">Mesaj</label>
+    <textarea class="pv-input pv-textarea t-promptInput" data-rol="promptInput" id="ai-prompt" rows="2">Bu tabloyu bölgeye göre özetle</textarea>
+    <div class="pv-row"><button type="button" class="pv-btn t-button" data-rol="button">Gönder</button><a class="t-link" data-rol="link" href="#">Kapsamı değiştir</a><span class="pv-tip t-tooltip" data-rol="tooltip">Enter gönderir, Shift + Enter yeni satır</span></div>
+    <ul class="pv-menu pv-list" aria-label="Örnek konuşma menüsü"><li class="t-menuItem" data-rol="menuItem">Konuşmayı dışa aktar</li><li class="t-menuItem" data-rol="menuItem">Kaynakları göster</li><li class="t-menuItem" data-rol="menuItem">Konuşmayı sil</li></ul>
+    <div class="pv-note"><p class="t-notification" data-rol="notification">Bağlantı kısa süre kesildi; son yanıt eksiksiz kaydedildi.</p></div>
+    <section class="pv-sec">
+      <h2 class="t-h2" data-rol="h2">Kaynaklar</h2>
+      <h3 class="t-h3" data-rol="h3">Satış veri ambarı</h3>
+      <p class="t-paragraph" data-rol="paragraph">Asistan yalnız bu çalışma alanına bağlı kaynakları okur. Yazma işlemleri taslak olarak hazırlanır ve onay bekler.</p>
+      <h4 class="t-h4" data-rol="h4">Erişim</h4>
+      <h5 class="t-h5" data-rol="h5">Saklama süresi</h5>
+      <h6 class="t-h6" data-rol="h6">Kayıt politikası</h6>
+      <p class="t-body" data-rol="body">Konuşmalar 90 gün saklanır; yöneticiler süreyi kısaltabilir.</p>
+    </section>
+    <div class="pv-card"><p class="t-emptyTitle" data-rol="emptyTitle">Henüz kayıtlı taslak yok</p><p class="t-body" data-rol="body">Asistanın hazırladığı taslaklar onayınızı beklerken burada görünür.</p></div>
+  </div>
+</div>
+<section class="pv-sec pv-specimen">
+<hgroup class="pv-stack-sm"><h2 class="t-h2" data-rol="h2">Bütün HTML etiketleri</h2><p class="t-hgroupSub" data-rol="hgroupSub">Aynı etiketler, bu ürünün ölçeğiyle</p></hgroup>
+<!--etiketler-->
+</section>
+<p class="t-small" data-rol="small">Bu bir örnek sayfadır. İçerik gerçek değildir, düğmeler işlem yapmaz.</p>
+</main>
+</body>
+</html>

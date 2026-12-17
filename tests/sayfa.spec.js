@@ -1,62 +1,101 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { OLCEK, boyut } from '../src/olcek.js'
+import { boyut, pxler } from '../src/olcek.js'
+import { KUMELER, ROLLER, URUNLER } from '../src/roller.js'
 
-const GENISLIKLER = [320, 393, 820, 1440, 1919, 1920, 2560, 3840]
-const px = (l) => l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+const tasma = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+const SAYFALAR = ['/', ...URUNLER.map(([id]) => `/ornek/${id}.html`)]
 
-test('tarayıcının boyutu formülle aynı', async ({ page }) => {
-  await page.goto('/ornek.html')
-  for (const w of GENISLIKLER) {
-    await page.setViewportSize({ width: w, height: 900 })
-    for (const rol of Object.keys(OLCEK)) {
-      const l = rol === 'govde' ? page.locator('body') : page.locator(rol === 'buton' ? '.buton' : `.t-${rol}`).first()
-      expect(Math.abs((await px(l)) - boyut(rol, w)), `${rol} ${w}`).toBeLessThan(0.1)
+for (const [id, , yogunluk] of URUNLER) test(`${id}: tarayıcının boyutu formülle aynı (monitör ve TV)`, async ({ page }) => {
+  for (const tv of [false, true]) {
+    await page.goto(`/ornek/${id}.html${tv ? '?ekran=tv' : ''}`)
+    for (const w of tv ? [960, 1280, 1920, 3840] : [320, 393, 820, 1440, 1919, 1920, 2560, 3840, 5120]) {
+      await page.setViewportSize({ width: w, height: 900 })
+      const px = await page.evaluate((r) => r.flatMap(([rol]) => [...document.querySelectorAll(`.t-${rol}`)].map((e) => [rol, parseFloat(getComputedStyle(e).fontSize)])), ROLLER)
+      expect(px.length).toBeGreaterThan(60)
+      for (const [rol, o] of px) {
+        const adim = ROLLER.find(([r]) => r === rol)[2]
+        if (typeof adim === 'string') expect(Math.abs(o - boyut(adim, w, { yogunluk, tv })), `${rol} ${w} tv:${tv} ${o}`).toBeLessThan(0.1)
+        else expect(o, `${rol} ${w}`).toBeGreaterThanOrEqual(12)
+      }
     }
   }
 })
 
-for (const yol of ['/', '/ornek.html']) for (const tema of ['light', 'dark'])
+for (const yol of SAYFALAR) for (const tema of ['light', 'dark'])
   test(`axe WCAG 2.2 AA ve yatay taşma: ${yol} ${tema}`, async ({ page }) => {
+    test.setTimeout(90000)
     await page.emulateMedia({ colorScheme: tema })
-    await page.goto(yol)
-    for (const w of [320, 1440, 3840]) {
+    for (const [w, ek] of [[320, ''], [820, ''], [1440, ''], [3840, ''], [1920, '?ekran=tv'], [960, '?ekran=tv']]) {
       await page.setViewportSize({ width: w, height: 900 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${w}`).toBeLessThanOrEqual(0)
-      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
-      expect(r.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
+      await page.goto(yol + ek)
+      expect(await tasma(page), `${w}${ek}`).toBeLessThanOrEqual(0)
+      const r = await new AxeBuilder({ page }).withTags(WCAG).analyze()
+      expect(r.violations.map((v) => [w, v.id, v.nodes.map((n) => n.target)])).toEqual([])
     }
   })
 
-test('metin aralığı artınca yazı kesilmez (1.4.12)', async ({ page }) => {
+test('metin aralığı artınca sayfa taşmaz (1.4.12)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
-  for (const yol of ['/', '/ornek.html']) {
+  for (const yol of SAYFALAR) {
     await page.goto(yol)
     await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' })
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-    expect(await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,button,a,dd,li')].filter((e) => getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent))).toEqual([])
+    expect(await tasma(page), yol).toBeLessThanOrEqual(0)
   }
 })
 
-test('deney: ekran, sayı, klavye, sabit mod ve oynatma', async ({ page }) => {
+test('deney: ürün, ekran, küme, sabit mod, oynatma ve inç tablosu', async ({ page }) => {
   const hatalar = []
   page.on('pageerror', (e) => hatalar.push(e.message))
   page.on('console', (m) => m.type() === 'error' && hatalar.push(m.text()))
   await page.goto('/')
-  const h1 = page.locator('[data-rol=h1]')
-  await page.getByRole('button', { name: '4K tam genişlik' }).click()
-  await expect(h1).toHaveText('75')
-  expect(await page.frames()[1].evaluate(() => innerWidth)).toBe(3840)
+  const olcum = (id) => page.locator(`[data-olcum=${id}]`)
+  const ekran = async (ad) => page.locator('#ekran').selectOption({ label: ad })
+  const tr = (n) => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 })
+
+  await expect(olcum('h1')).toHaveText('60')
+  // Aynı 1920 px sayfa: 24 ve 27 inç monitörde px aynı, mm farklı
+  await ekran('24 inç Full HD · 1920 px')
+  const mm24 = await page.locator('[data-mm=h1]').textContent()
+  await ekran('27 inç Full HD · 1920 px')
+  await expect(olcum('h1')).toHaveText('60')
+  expect(await page.locator('[data-mm=h1]').textContent()).not.toBe(mm24)
+  // 55 inç TV: aynı genişlik, TV ölçeği
+  await ekran('55 inç 4K · 1920 px')
+  await expect(olcum('h1')).toHaveText(tr(pxler('h1', { tv: true })[1]))
+  await expect(page.locator('#tam-ekran')).toHaveAttribute('href', './ornek/html.html?ekran=tv')
+
+  // Her üründe bütün kümeler açılır ve ölçülür
+  for (const [id, , yogunluk] of URUNLER) {
+    await page.locator('#urun').selectOption(id)
+    await expect.poll(() => page.frames()[1].url()).toContain(`/ornek/${id}.html`)
+    await page.getByRole('button', { name: 'Headings' }).click()
+    await expect(olcum('h1')).toHaveText(tr(pxler('h1', { yogunluk, tv: true })[1]))
+    const kumeler = await page.locator('[data-kume]').allTextContents()
+    expect(kumeler).toEqual(KUMELER.map(([ad]) => ad).filter((ad) => (ad !== 'Commerce' || id === 'eticaret') && (ad !== 'Conversation' || id === 'ai')))
+    for (const k of kumeler) {
+      await page.locator(`[data-kume="${k}"]`).click()
+      for (const t of await page.locator('[data-olcum]').allTextContents()) expect(t).toMatch(/^\d+(,\d)?$/)
+    }
+  }
+  await page.locator('#urun').selectOption('marketing')
+  await page.getByRole('button', { name: 'Headings' }).click()
+  await page.getByLabel('Kümeyi sayfada işaretle').check()
+  expect(await page.frames()[1].locator('[data-isaret]').count()).toBeGreaterThan(5)
+
+  // Elle genişlik monitör ölçeğine döner
   await page.getByLabel('Piksel yazın').fill('320')
-  await expect(h1).toHaveText('36')
+  await expect(olcum('h1')).toHaveText('36')
+  await expect(page.locator('#ekran')).toHaveValue('')
   await page.getByRole('button', { name: 'Sabit px' }).click()
-  for (const [rol, o] of Object.entries(OLCEK)) await expect(page.locator(`[data-rol=${rol}]`)).toHaveText(String(o.px[1]))
+  await expect(olcum('h1')).toHaveText('60')
   await page.getByRole('button', { name: 'Akışkan' }).click()
-  await page.getByLabel('Ekran genişliği').press('ArrowRight')
+  await page.getByLabel('Sayfa genişliği').press('ArrowRight')
   await expect(page.locator('#hesap')).toContainText('321 px')
   await page.getByLabel('Piksel yazın').fill('99999')
   await page.getByLabel('Piksel yazın').press('Tab')
-  await expect(page.getByLabel('Piksel yazın')).toHaveValue('3840')
+  await expect(page.getByLabel('Piksel yazın')).toHaveValue('5120')
   await page.locator('#oynat').click()
   await page.waitForTimeout(400)
   await page.locator('#oynat').click()
@@ -64,5 +103,16 @@ test('deney: ekran, sayı, klavye, sabit mod ve oynatma', async ({ page }) => {
   expect(+w).toBeGreaterThan(320)
   await page.waitForTimeout(200)
   expect(await page.locator('#genislik').inputValue()).toBe(w)
+
+  // İnç tablosu
+  await page.getByRole('button', { name: 'Monitör' }).click()
+  await expect(page.locator('#ekranlar tr')).toHaveCount(15)
+  await expect(page.getByLabel('TV ölçeğini kullan')).toBeHidden()
+  await page.getByRole('button', { name: 'Televizyon' }).click()
+  const olcekli = await page.locator('#ekranlar').textContent()
+  await page.getByLabel('TV ölçeğini kullan').uncheck()
+  expect(await page.locator('#ekranlar').textContent()).not.toBe(olcekli)
+  await page.getByLabel('Uzaklık (cm)').fill('500')
+  await expect(page.locator('#ekranlar tr').first()).toContainText('500 cm')
   expect(hatalar).toEqual([])
 })

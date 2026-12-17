@@ -1,17 +1,57 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { OLCEK, boyut, enDusukKat } from '../src/olcek.js'
+import { readFileSync } from 'node:fs'
+import { EKRAN, EKRAN_TV, OLCEK, boyut, enDusukKat, pxler } from '../src/olcek.js'
+import { ROLLER, URUNLER } from '../src/roller.js'
+import { EKRANLAR, REFERANS, gorunenAci, pikselMm } from '../src/ekranlar.js'
+import { tvMi } from '../src/tv.js'
 
-test('yazı genişlik arttıkça küçülmez, uçlarda karar değerindedir', () => {
-  for (const [rol, { px }] of Object.entries(OLCEK)) {
-    ;[320, 1920, 3840].forEach((w, i) => assert.ok(Math.abs(boyut(rol, w) - px[i]) < 1e-9))
-    assert.equal(boyut(rol, 200), px[0])
-    assert.ok(Math.abs(boyut(rol, 6000) - px[2]) < 1e-9)
-    for (let w = 321; w <= 3840; w++) assert.ok(boyut(rol, w) >= boyut(rol, w - 1) - 1e-9, `${rol} ${w}`)
+const SECENEK = ['rahat', 'yogun'].flatMap((yogunluk) => [{ yogunluk, tv: false }, { yogunluk, tv: true }])
+const yakin = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ${b}`)
+
+test('genişlik arttıkça yazı küçülmez, karar noktalarında karar değerindedir', () => {
+  for (const s of SECENEK) for (const adim of Object.keys(OLCEK)) {
+    const noktalar = Object.values(s.tv ? EKRAN_TV : EKRAN)
+    noktalar.forEach((w, i) => yakin(boyut(adim, w, s), pxler(adim, s)[i]))
+    yakin(boyut(adim, 200, s), pxler(adim, s)[0])
+    yakin(boyut(adim, 6000, s), pxler(adim, s)[2])
+    for (let w = 321; w <= 3840; w++) assert.ok(boyut(adim, w, s) >= boyut(adim, w - 1, s) - 1e-9, `${adim} ${w}`)
   }
 })
 test('başlık sırası her genişlikte korunur', () => {
   const h = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'govde', 'kucuk']
-  for (let w = 320; w <= 3840; w += 5) for (let i = 1; i < h.length; i++) assert.ok(boyut(h[i - 1], w) > boyut(h[i], w), `${h[i]} ${w}`)
+  for (const s of SECENEK) for (let w = 320; w <= 3840; w += 5) for (let i = 1; i < h.length; i++)
+    assert.ok(boyut(h[i - 1], w, s) > boyut(h[i], w, s), `${h[i]} ${w} ${JSON.stringify(s)}`)
 })
-test('WCAG 1.4.4: %300 yakınlaştırmada her yazı en az 2 katına çıkar', () => assert.ok(enDusukKat().kat >= 2))
+test('en küçük yazı 14 px, form ve gövde en az 16 px', () => {
+  for (const s of SECENEK) for (const adim of Object.keys(OLCEK)) assert.ok(pxler(adim, s)[0] >= (adim === 'kucuk' ? 14 : 16), adim)
+})
+test('WCAG 1.4.4: her yazı en az 2 katına çıkar', () => {
+  assert.ok(enDusukKat() >= 2, `${enDusukKat()}`)
+  assert.ok(enDusukKat(true) >= 2, `${enDusukKat(true)}`)
+})
+test('ekran hesabı', () => {
+  yakin(Math.round(pikselMm(REFERANS) * 1e4), 2767) // 24 inç Full HD: 531,3 mm / 1920
+  assert.ok(gorunenAci(5, 60) > gorunenAci(5, 120))
+  for (const e of EKRANLAR) assert.ok(e.w >= 320 && e.w <= 5120)
+  const gorunen = (e) => gorunenAci(boyut('govde', e.w, { tv: e.tv }) * pikselMm(e), e.uzaklik)
+  // Yazı hiçbir ekranda monitördekinin %55'inden küçük, %125'inden büyük görünmez (uzaklıklar kabul).
+  for (const e of EKRANLAR) { const o = gorunen(e) / gorunen(REFERANS); assert.ok(o > 0.55 && o < 1.25, `${e.grup} ${e.inc} ${e.ad} ${o}`) }
+})
+test('her örnek sayfada bütün HTML etiketleri ve bilinen roller var', () => {
+  const ortak = readFileSync('src/parca/etiketler.html', 'utf8')
+  const bilinen = new Set(ROLLER.map(([id]) => id))
+  for (const [id, , yogunluk] of URUNLER) {
+    const h = readFileSync(`ornek/${id}.html`, 'utf8')
+    assert.ok(h.includes('<!--etiketler-->') && h.includes(`data-yogunluk="${yogunluk}"`), id)
+    for (const [, rol] of (h + ortak).matchAll(/data-rol="(\w+)"/g)) assert.ok(bilinen.has(rol), rol)
+  }
+  const hepsi = ortak + URUNLER.map(([id]) => readFileSync(`ornek/${id}.html`, 'utf8')).join('')
+  for (const id of bilinen) assert.ok(new RegExp(`\\bt-${id}\\b`).test(hepsi), `${id} hiçbir sayfada yok`)
+})
+test('TV tarayıcısı tanınır, masaüstü ve telefon tanınmaz', () => {
+  assert.ok(tvMi('Mozilla/5.0 (SMART-TV; LINUX; Tizen 7.0) AppleWebKit/537.36 (KHTML, like Gecko) 94.0.4606.31/7.0 TV Safari/537.36'))
+  assert.ok(tvMi('Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.211 Safari/537.36 WebAppManager'))
+  assert.ok(!tvMi('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'))
+  assert.ok(!tvMi('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'))
+})

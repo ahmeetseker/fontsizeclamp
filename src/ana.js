@@ -1,20 +1,16 @@
-import { EKRAN, OLCEK, asama, boyut, clampMetni, enDusukKat } from './olcek.js'
+import './tv.js'
+import { EKRAN, OLCEK, asama, boyut, clampParcalari, enDusukKat, pxler } from './olcek.js'
+import { KUMELER, ROLLER, URUNLER } from './roller.js'
+import { EKRANLAR, GRUPLAR, REFERANS, gorunenAci, pikselMm } from './ekranlar.js'
 
 const $ = (s) => document.querySelector(s)
+const $$ = (s) => document.querySelectorAll(s)
 const yaz = (n, b = 1) => n.toLocaleString('tr-TR', { maximumFractionDigits: b })
 const olc = (el) => parseFloat(getComputedStyle(el).fontSize)
-
-const CIHAZLAR = [['Küçük telefon', 320], ['Telefon', 393], ['Tablet', 820], ['Laptop', 1440], ['Masaüstü / TV', 1920], ['2K monitör', 2560], ['4K tam genişlik', 3840]]
-const EKRANLAR = [
-  ['iPhone SE (3. nesil)', '750 × 1334', 375],
-  ['iPhone 16', '1179 × 2556', 393],
-  ['iPad Air 11"', '1640 × 2360', 820],
-  ['MacBook Air 13"', '2560 × 1664', 1470],
-  ['Full HD monitör', '1920 × 1080', 1920],
-  ['4K monitör, %150 ölçek', '3840 × 2160', 2560],
-  ['4K monitör, %100 ölçek', '3840 × 2160', 3840],
-  ['4K televizyon (çoğu model)', '3840 × 2160', 1920],
-]
+const bas = (dugmeler, sec) => dugmeler.forEach((d) => d.setAttribute('aria-pressed', String(sec(d))))
+const adi = (e) => `${yaz(e.inc)} inç ${e.ad}`
+const dugme = (veri, deger, ad) => `<button type="button" class="buton t-button" data-${veri}="${deger}" aria-pressed="false">${ad}</button>`
+const YOGUNLUK = Object.fromEntries(URUNLER.map(([id, , y]) => [id, y]))
 
 /* Bu pencerenin kendi ölçümü */
 function pencereyiOlc() {
@@ -23,40 +19,106 @@ function pencereyiOlc() {
   $('#giris-px').textContent = `${yaz(olc($('#giris-px').parentElement))} px`
 }
 
-/* Deney */
+/* Durum */
 const cerceve = $('#cerceve'), sahne = $('#sahne'), kaydirici = $('#genislik'), sayi = $('#genislik-sayi')
-let genislik = 393, mod = 'akiskan'
+const EN = +kaydirici.max
+let ekran = REFERANS // null: genişlik elle verildi, inç bilinmiyor
+let genislik = ekran.w, tv = false, mod = 'akiskan', urun = 'html', kume = 'Headings', grup = 'Monitör'
 
-$('#cihazlar').innerHTML = CIHAZLAR.map(([ad, w]) => `<button type="button" class="buton" data-w="${w}">${ad} ${w}</button>`).join('')
-$('#olcumler').innerHTML = Object.entries(OLCEK).map(([rol, o]) => `<tr><th scope="row" class="font-normal">${o.ad}</th><td class="text-right font-semibold" data-rol="${rol}"></td></tr>`).join('')
-$('#rol').innerHTML = Object.entries(OLCEK).map(([rol, o]) => `<option value="${rol}">${o.ad}</option>`).join('')
-$('#ekranlar').innerHTML = EKRANLAR.map(([ad, panel, w]) => `<tr><th scope="row" class="font-semibold">${ad}</th><td>${panel}</td><td>${w} px</td><td>${yaz(boyut('h1', w))} px</td><td>${yaz(boyut('govde', w))} px</td></tr>`).join('')
-$('#kat').textContent = `${yaz(Math.floor(enDusukKat().kat * 100) / 100, 2)} kat`
+$('#urun').innerHTML = URUNLER.map(([id, ad]) => `<option value="${id}">${ad}</option>`).join('')
+$('#ekran').innerHTML = '<option value="">Elle verilen genişlik</option>' + GRUPLAR.map((g) =>
+  `<optgroup label="${g}">${EKRANLAR.map((e, i) => (e.grup === g ? `<option value="${i}">${adi(e)} · ${e.w} px</option>` : '')).join('')}</optgroup>`).join('')
+$('#rol').innerHTML = ROLLER.filter((r) => ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'lead', 'paragraph', 'long', 'button', 'small', 'kpi', 'display'].includes(r[0]))
+  .map(([id, ad]) => `<option value="${id}">${ad}</option>`).join('')
+$('#rol').value = 'paragraph'
+$('#gruplar').innerHTML = GRUPLAR.map((g) => dugme('grup', g, g)).join('')
+const kat = (n) => `${yaz(Math.floor(n * 100) / 100, 2)} kat`
+$('#kat').textContent = kat(enDusukKat())
+$('#kat-tv').textContent = kat(enDusukKat(true))
+
+const belge = () => cerceve.contentDocument
+const hazir = () => belge()?.readyState === 'complete' && belge().querySelector('main')
+
+/** "Sabit px" karşılaştırması: 1920 monitör değerleri her ekranda aynen kullanılır. */
+function sabitStili() {
+  return ROLLER.filter(([, , a]) => typeof a === 'string').map(([id, , adim]) =>
+    `:root[data-yazi=sabit] .t-${id}.t-${id}.t-${id}{font-size:${pxler(adim, { yogunluk: YOGUNLUK[urun] })[1]}px;line-height:${OLCEK[adim].satir}}`).join('')
+}
+
+function cerceveyiKur() {
+  if (!hazir()) return
+  const d = belge()
+  d.head.append(Object.assign(d.createElement('style'), { textContent: sabitStili() }))
+  // Kümede bu sayfada bulunmayan etiket gösterilmez.
+  const kumeler = KUMELER.filter(([, r]) => r.some(([id]) => d.querySelector(`.t-${id}`)))
+  if (!kumeler.some(([ad]) => ad === kume)) kume = kumeler[0][0]
+  $('#kumeler').innerHTML = kumeler.map(([ad]) => dugme('kume', ad, ad)).join('')
+  kumeyiKur()
+  ciz()
+}
+
+function kumeyiKur() {
+  bas($$('[data-kume]'), (b) => b.dataset.kume === kume)
+  const d = belge()
+  const roller = KUMELER.find(([ad]) => ad === kume)[1].filter(([id]) => d.querySelector(`.t-${id}`))
+  $('#olcumler').innerHTML = roller.map(([id, ad]) => `<tr><th scope="row" class="font-normal">${ad}</th><td class="text-right font-semibold" data-olcum="${id}"></td><td class="text-right" data-mm="${id}"></td></tr>`).join('')
+  isaretle()
+}
+function isaretle() {
+  const d = belge()
+  d.querySelectorAll('[data-isaret]').forEach((e) => delete e.dataset.isaret)
+  if (!$('#isaretle').checked) return
+  for (const [id] of KUMELER.find(([ad]) => ad === kume)[1]) d.querySelectorAll(`.t-${id}:not(body)`).forEach((e) => (e.dataset.isaret = '1'))
+}
 
 function cerceveyiOlc() {
-  const belge = cerceve.contentDocument
-  if (!belge?.body) return
-  belge.documentElement.dataset.yazi = mod
-  for (const hucre of document.querySelectorAll('[data-rol]')) {
-    const rol = hucre.dataset.rol
-    const el = rol === 'govde' ? belge.body : belge.querySelector(rol === 'buton' ? '.buton' : `.t-${rol}`)
-    if (el) hucre.textContent = yaz(cerceve.contentWindow.getComputedStyle(el).fontSize.slice(0, -2) * 1)
+  if (!hazir()) return
+  const d = belge(), kok = d.documentElement
+  kok.dataset.yazi = mod
+  if (tv) kok.dataset.ekran = 'tv'
+  else delete kok.dataset.ekran
+  for (const h of $$('[data-olcum]')) {
+    const px = parseFloat(cerceve.contentWindow.getComputedStyle(d.querySelector(`.t-${h.dataset.olcum}`)).fontSize)
+    h.textContent = yaz(px)
+    $(`[data-mm="${h.dataset.olcum}"]`).textContent = ekran ? yaz(px * pikselMm(ekran)) : '–'
   }
 }
 
 function formuluYaz() {
-  const rol = $('#rol').value
-  const { min, max, egim, sabit } = asama(rol, genislik)
+  const adim = ROLLER.find(([id]) => id === $('#rol').value)[2]
+  const secenek = { yogunluk: YOGUNLUK[urun], tv }
+  const { min, max, egim, sabit } = asama(adim, genislik, secenek)
   const ham = sabit + egim * genislik
-  const parcalar = clampMetni(rol, genislik).slice(6, -1).split(', ')
+  const parcalar = clampParcalari(adim, genislik, secenek)
   const etkin = ham <= min ? 'min' : ham >= max ? 'max' : 'orta'
   ;['min', 'orta', 'max'].forEach((ad, i) => {
     const el = $(`[data-parca=${ad}]`)
     el.textContent = parcalar[i]
     el.dataset.etkin = ad === etkin
   })
-  const sonuc = { min: 'En küçük sınırda.', max: 'En büyük sınırda.', orta: `${yaz(min)} ile ${yaz(max)} arasında kaldığı için aynen kullanılır.` }[etkin]
-  $('#hesap').textContent = `${genislik} px ekranda: ${yaz(sabit, 2)} px + ekranın %${yaz(egim * 100, 2)} kadarı (${yaz(egim * genislik)} px) = ${yaz(ham)} px. ${sonuc}`
+  const sonuc = {
+    min: `En küçük değer olan ${yaz(min)} px kullanılır.`, max: `En büyük değer olan ${yaz(max)} px kullanılır.`,
+    orta: `${yaz(min)} ile ${yaz(max)} arasında kaldığı için aynen kullanılır.`,
+  }[etkin]
+  const urunAdi = URUNLER.find(([id]) => id === urun)[1]
+  $('#hesap').textContent = `${urunAdi}, ${tv ? 'TV ölçeği' : 'monitör ölçeği'}, ${genislik} px: ${yaz(sabit, 2)} px + genişliğin %${yaz(egim * 100, 2)} kadarı (${yaz(egim * genislik)} px) = ${yaz(ham)} px. ${sonuc}`
+}
+
+function incTablosu() {
+  const tvOlcek = $('#tv-olcek').checked
+  const secilen = $('#uzaklik').valueAsNumber
+  const yogunluk = YOGUNLUK[urun]
+  const rol = ROLLER.find(([id]) => id === $('#rol').value)
+  const px = (e) => boyut(rol[2], e.w, { yogunluk, tv: e.tv && tvOlcek })
+  const olcut = gorunenAci(px(REFERANS) * pikselMm(REFERANS), REFERANS.uzaklik)
+  bas($$('[data-grup]'), (b) => b.dataset.grup === grup)
+  $('#tv-olcek-alan').hidden = grup !== 'Televizyon'
+  $('#inc-aciklama').textContent = `${URUNLER.find(([id]) => id === urun)[1]} sayfasında “${rol[1]}” yazısı. Ürünü ve etiketi yukarıdan değiştirebilirsiniz.`
+  $('#ekranlar').innerHTML = EKRANLAR.filter((e) => e.grup === grup).map((e) => {
+    const mm = px(e) * pikselMm(e), cm = secilen >= 10 ? secilen : e.uzaklik
+    const oran = gorunenAci(mm, cm) / olcut
+    return `<tr><th scope="row" class="font-semibold">${adi(e)}</th><td>${e.panel.join(' × ')}</td><td>${e.w} px</td><td>${yaz(px(e))} px</td><td>${yaz(mm)} mm</td><td>${yaz(cm)} cm</td><td><span aria-hidden="true" class="inline-block font-bold" style="min-width:2.6em;font-size:${oran.toFixed(3)}em;line-height:1">Aa</span> %${Math.round(oran * 100)}</td></tr>`
+  }).join('')
 }
 
 function ciz() {
@@ -67,16 +129,23 @@ function ciz() {
     left: `${(en - genislik * oran) / 2}px`, transform: `scale(${oran})`,
   })
   $('#olcek-notu').textContent = oran < 1 ? `Çerçeve sığsın diye gerçek boyutunun %${Math.round(oran * 100)} kadarında gösteriliyor.` : 'Çerçeve gerçek boyutunda.'
+  $('#ekran-bilgi').innerHTML = ekran
+    ? `<strong>${ekran.grup}, ${adi(ekran)}</strong> · panel ${ekran.panel.join(' × ')} · sayfa ${genislik} px · ${tv ? 'TV ölçeği' : 'monitör ölçeği'}`
+    : `<strong>${genislik} px</strong> genişlikte sayfa. Milimetre için listeden bir ekran seçin.`
+  $('#ekran').value = ekran ? EKRANLAR.indexOf(ekran) : ''
+  $('#tam-ekran').href = `./ornek/${urun}.html${tv ? '?ekran=tv' : ''}`
   kaydirici.value = genislik
-  kaydirici.setAttribute('aria-valuetext', `${genislik} piksel, gövde yazısı ${yaz(boyut('govde', genislik))} piksel`)
+  kaydirici.setAttribute('aria-valuetext', `${genislik} piksel`)
   if (document.activeElement !== sayi) sayi.value = genislik
-  for (const b of document.querySelectorAll('[data-w]')) b.setAttribute('aria-pressed', String(+b.dataset.w === genislik))
   cerceveyiOlc()
   formuluYaz()
 }
+/** Genişliği elle değiştirmek ekran seçimini kaldırır. */
 function ayarla(w) {
   if (!Number.isFinite(w)) return
-  genislik = Math.round(Math.min(EKRAN.dev, Math.max(EKRAN.dar, w)))
+  genislik = Math.round(Math.min(EN, Math.max(EKRAN.dar, w)))
+  ekran = null
+  tv = false
   ciz()
 }
 
@@ -86,15 +155,15 @@ let kare = 0
 function dur() {
   cancelAnimationFrame(kare)
   kare = 0
-  oynat.textContent = '320’den 3840’a oynat'
+  oynat.textContent = 'Telefondan 4K’ya oynat'
 }
 oynat.addEventListener('click', () => {
   if (kare) return dur()
   oynat.textContent = 'Durdur'
-  let bas
+  let ilk
   const adim = (t) => {
-    bas ??= t
-    const p = Math.min(1, (t - bas) / SURE)
+    ilk ??= t
+    const p = Math.min(1, (t - ilk) / SURE)
     ayarla(EKRAN.dar * (EKRAN.dev / EKRAN.dar) ** p)
     if (p < 1) kare = requestAnimationFrame(adim)
     else dur()
@@ -106,21 +175,53 @@ kaydirici.addEventListener('input', () => { dur(); ayarla(+kaydirici.value) })
 sayi.addEventListener('input', () => {
   dur()
   const w = sayi.valueAsNumber
-  if (w >= EKRAN.dar && w <= EKRAN.dev) ayarla(w) // yazarken yarım sayıya atlamasın
+  if (w >= EKRAN.dar && w <= EN) ayarla(w) // yazarken yarım sayıya atlamasın
 })
-sayi.addEventListener('change', () => { ayarla(sayi.valueAsNumber); sayi.value = genislik })
-$('#cihazlar').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-w]')
-  if (b) { dur(); ayarla(+b.dataset.w) }
-})
-for (const b of document.querySelectorAll('[data-mod]')) b.addEventListener('click', () => {
-  mod = b.dataset.mod
-  for (const d of document.querySelectorAll('[data-mod]')) d.setAttribute('aria-pressed', String(d === b))
+sayi.addEventListener('change', () => { if (sayi.valueAsNumber !== genislik) ayarla(sayi.valueAsNumber); sayi.value = genislik })
+$('#ekran').addEventListener('change', (e) => {
+  dur()
+  if (e.target.value === '') return ayarla(genislik)
+  ekran = EKRANLAR[e.target.value]
+  genislik = ekran.w
+  tv = ekran.tv
+  grup = ekran.grup
   ciz()
+  incTablosu()
 })
-$('#rol').addEventListener('change', formuluYaz)
-cerceve.addEventListener('load', ciz)
+$('#urun').addEventListener('change', (e) => {
+  urun = e.target.value
+  cerceve.contentWindow.location.replace(new URL(`./ornek/${urun}.html`, location.href))
+  incTablosu()
+})
+$$('[data-mod]').forEach((b) => b.addEventListener('click', () => {
+  mod = b.dataset.mod
+  bas($$('[data-mod]'), (d) => d === b)
+  ciz()
+}))
+$('#kumeler').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-kume]')
+  if (!b) return
+  kume = b.dataset.kume
+  kumeyiKur()
+  cerceveyiOlc()
+  // Yalnız çerçevenin içi kayar, ana sayfa yerinde kalır.
+  const ilk = belge().querySelector(KUMELER.find(([ad]) => ad === kume)[1].map(([id]) => `.t-${id}:not(body)`).join(','))
+  if (ilk) cerceve.contentWindow.scrollTo(0, ilk.getBoundingClientRect().top + cerceve.contentWindow.scrollY - 40)
+})
+$('#isaretle').addEventListener('change', () => hazir() && isaretle())
+$('#rol').addEventListener('change', () => { formuluYaz(); incTablosu() })
+$('#gruplar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-grup]')
+  if (b) { grup = b.dataset.grup; incTablosu() }
+})
+$('#uzaklik').addEventListener('input', incTablosu)
+$('#tv-olcek').addEventListener('change', incTablosu)
+
+cerceve.addEventListener('load', cerceveyiKur)
 new ResizeObserver(ciz).observe(sahne)
 addEventListener('resize', pencereyiOlc)
+$('#urun').value = urun // tarayıcı geri gelince eski seçimi hatırlamasın
 pencereyiOlc()
+cerceveyiKur()
 ciz()
+incTablosu()

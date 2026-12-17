@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr" data-yogunluk="yogun">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaaS örnek sayfası · Akışkan yazı</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/stil.css">
+<link rel="stylesheet" href="/src/ornek.css">
+<script type="module" src="/src/tv.js"></script>
+</head>
+<body class="t-body">
+<main class="kap pv-page pv-kok">
+<div class="pv-app">
+  <div class="pv-side">
+    <ul class="pv-list" aria-label="Örnek kenar menü">
+      <li class="t-nav" data-rol="nav">Genel bakış</li>
+      <li class="t-nav is-current" data-rol="nav">Siparişler</li>
+      <li class="t-nav" data-rol="nav">Müşteriler</li>
+      <li class="t-nav" data-rol="nav">Raporlar</li>
+      <li class="t-nav" data-rol="nav">Ayarlar</li>
+    </ul>
+  </div>
+  <div class="pv-page">
+    <ol class="pv-crumb t-breadcrumb" data-rol="breadcrumb"><li>Mağaza</li><li>Satış</li><li>Siparişler</li></ol>
+    <h1 class="t-h1" data-rol="h1">Siparişler</h1>
+    <p class="t-lead" data-rol="lead">Bugünkü siparişleri, iadeleri ve teslimat durumlarını tek yerden izleyin.</p>
+    <div class="pv-tabs"><span class="t-tab is-current" data-rol="tab">Tümü</span><span class="t-tab" data-rol="tab">Hazırlanıyor</span><span class="t-tab" data-rol="tab">Kargoda</span><span class="t-tab" data-rol="tab">İade</span></div>
+    <div class="pv-grid">
+      <div class="pv-card"><span class="t-kpiLabel" data-rol="kpiLabel">Bugünkü ciro</span><span class="t-kpi" data-rol="kpi">48.920 ₺</span><span class="t-caption" data-rol="caption">Dün: 41.300 ₺</span></div>
+      <div class="pv-card"><span class="t-kpiLabel" data-rol="kpiLabel">Açık sipariş</span><span class="t-kpi" data-rol="kpi">126</span><span class="t-caption" data-rol="caption">18'i bugün teslim</span></div>
+      <div class="pv-card"><span class="t-kpiLabel" data-rol="kpiLabel">İade oranı</span><span class="t-kpi" data-rol="kpi">%2,4</span><span class="t-caption" data-rol="caption">Hedef: %3 altı</span></div>
+    </div>
+    <div class="pv-note"><p class="t-notification" data-rol="notification">3 siparişin teslim süresi bugün doluyor. Kargo firmasıyla iletişime geçmeniz önerilir.</p></div>
+    <section class="pv-sec">
+      <h2 class="t-h2" data-rol="h2">Son siparişler</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Son siparişler tablosu, yatay kaydırılabilir">
+        <table class="pv-table">
+          <thead><tr>
+            <th class="t-th" data-rol="th" scope="col">Sipariş</th><th class="t-th" data-rol="th" scope="col">Müşteri</th>
+            <th class="t-th" data-rol="th" scope="col">Ürün</th><th class="t-th" data-rol="th" scope="col">Durum</th>
+            <th class="t-th" data-rol="th" scope="col">Tutar</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="t-td" data-rol="td">#100482</td><td class="t-td" data-rol="td">Ayşe Demir</td><td class="t-td wrap" data-rol="td">Masa lambası, pirinç gövde, E27 duy, 40 cm</td><td><span class="pv-badge t-badge" data-rol="badge">Kargoda</span></td><td class="t-td" data-rol="td">1.249 ₺</td></tr>
+            <tr><td class="t-td" data-rol="td">#100481</td><td class="t-td" data-rol="td">Mert Kaya</td><td class="t-td wrap" data-rol="td">Sarkıt avize, opal cam küre, üçlü, dimmer uyumlu</td><td><span class="pv-badge t-badge" data-rol="badge">Hazırlanıyor</span></td><td class="t-td" data-rol="td">3.890 ₺</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="pv-sec">
+      <h3 class="t-h3" data-rol="h3">Haftalık satış</h3>
+      <div class="pv-chart" aria-hidden="true"><i style="height:40%"></i><i style="height:65%"></i><i style="height:52%"></i><i style="height:88%"></i><i style="height:70%"></i><i style="height:95%"></i></div>
+      <div class="pv-axis"><span class="t-axis" data-rol="axis">Pzt</span><span class="t-axis" data-rol="axis">Sal</span><span class="t-axis" data-rol="axis">Çar</span><span class="t-axis" data-rol="axis">Per</span><span class="t-axis" data-rol="axis">Cum</span><span class="t-axis" data-rol="axis">Cmt</span></div>
+    </section>
+    <section class="pv-sec">
+      <h4 class="t-h4" data-rol="h4">Filtreler</h4>
+      <label class="t-label" data-rol="label" for="ad-email">Müşteri e-postası</label>
+      <input class="pv-input t-input" data-rol="input" id="ad-email" type="email" value="ayse@ornek.com" autocomplete="off">
+      <p class="t-helper" data-rol="helper">Hata örneği: Bu adresle kayıtlı müşteri bulunamadı.</p>
+      <div class="pv-row"><button type="button" class="pv-btn t-button" data-rol="button">Filtrele</button><a class="t-link" data-rol="link" href="#">Filtreleri temizle</a><span class="pv-tip t-tooltip" data-rol="tooltip">Kaydedilmemiş değişiklik yok</span></div>
+      <ul class="pv-menu pv-list" aria-label="Örnek açılır menü"><li class="t-menuItem" data-rol="menuItem">Son 7 gün</li><li class="t-menuItem" data-rol="menuItem">Son 30 gün</li><li class="t-menuItem" data-rol="menuItem">Bu yıl</li></ul>
+    </section>
+    <section class="pv-sec">
+      <h5 class="t-h5" data-rol="h5">Teslimat kuralları</h5>
+      <p class="t-paragraph" data-rol="paragraph">Siparişler ödeme onayından sonra hazırlanır. Hiyerarşi boyuttan önce boşluk, ağırlık ve tonla kurulur.</p>
+      <h6 class="t-h6" data-rol="h6">Kargo firması seçimi</h6>
+      <p class="t-body" data-rol="body">Varsayılan firma, teslim adresine göre otomatik seçilir.</p>
+    </section>
+    <section class="pv-sec">
+      <h4 class="t-h4" data-rol="h4">Yardım</h4>
+      <p class="t-long" data-rol="long">Uzun okuma metni yardım makalesi gibi dakikalarca okunan içerik içindir. Satır uzunluğu sınırlandığında göz satır sonundan bir sonraki satırın başına kaybolmadan döner.</p>
+      <pre class="t-pre" data-rol="pre" tabindex="0" role="region" aria-label="Kod örneği"><code>GET /api/orders?status=shipped&amp;limit=20</code></pre>
+    </section>
+    <div class="pv-card"><p class="t-emptyTitle" data-rol="emptyTitle">Henüz iade yok</p><p class="t-body" data-rol="body">İade talepleri geldiğinde burada listelenir.</p></div>
+  </div>
+</div>
+<section class="pv-sec pv-specimen">
+<hgroup class="pv-stack-sm"><h2 class="t-h2" data-rol="h2">Bütün HTML etiketleri</h2><p class="t-hgroupSub" data-rol="hgroupSub">Aynı etiketler, bu ürünün ölçeğiyle</p></hgroup>
+<!--etiketler-->
+</section>
+<p class="t-small" data-rol="small">Bu bir örnek sayfadır. İçerik gerçek değildir, düğmeler işlem yapmaz.</p>
+</main>
+</body>
+</html>
