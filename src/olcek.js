@@ -24,7 +24,7 @@ export const OLCEK = {
 
 /** TV uzaktan izlenir: yazı, monitördekinden küçük görünmeyecek kadar büyük seçildi (gövde 44 px).
  *  tv değeri 1920 genişlik içindir. 960 bildiren TV'de piksel iki kat iridir, bu yüzden sayı küçülür. */
-const tvPx = (t) => [Math.round(t / 0.18) / 10, t, Math.round(t * 1.35)]
+const tvPx = (t) => [Number((t / 1.8).toFixed(1)), t, Math.round(t * 1.35)] // ör. 42 → [23.3, 42, 57]
 export const pxler = (adim, { yogunluk = 'rahat', tv = false } = {}) => tv ? tvPx(OLCEK[adim].tv[yogunluk]) : OLCEK[adim][yogunluk]
 
 const yuvarla = (n, b = 4) => Number(n.toFixed(b))
